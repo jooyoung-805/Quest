@@ -106,6 +106,9 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .gl dt{font-family:Jua,sans-serif;font-size:18px;color:var(--gold);margin-top:8px}
 .gl dd{margin:0 0 4px}
 .snd{font-size:14px}
+.pend{margin-top:12px;padding:10px;background:#3b3a14;border:3px solid var(--line)}.pend h3{margin:0 0 8px}
+.pi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}.pi img{width:72px;height:72px;object-fit:cover;border:3px solid var(--line)}
+.pi .brow{margin-top:4px}#pinbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}#pin{width:6em;font-size:16px;min-height:44px;background:var(--card2);color:var(--ink);border:3px solid var(--line);padding:0 8px}
 .sync{margin-bottom:20px}#sxt{width:100%;font:13px monospace;margin-top:8px;background:var(--card2);color:var(--ink);border:3px solid var(--line);padding:6px}
 .cam{width:44px;padding:0;font-size:20px;background:#4a4643}
 #pm{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:20;padding:16px}
@@ -194,6 +197,8 @@ body{zoom:var(--z,1)}
     <h3>내가 만든 퀘스트 <span class="muted" id="ownnote"></span></h3>
     <ul class="q own" id="own"></ul>
     <div class="bonus" id="bonus"></div>
+    <div class="pend" id="pend" hidden><h3>엄마 확인 기다리는 중</h3><div id="pendl"></div>
+     <div id="pinbox" hidden><span id="pinmsg"></span><input id="pin" type="password" inputmode="numeric" maxlength="4" aria-label="엄마 비밀번호"><button id="pinok">확인</button><button id="pinx">취소</button></div></div>
     <div class="hotl">오늘 캔 광물 (퀘스트를 하나 끝낼 때마다 블록을 캐요)</div>
     <div class="hot" id="hot"></div>
     <div class="brow"><button class="snd" id="snd">소리 끄기</button></div>
@@ -268,7 +273,7 @@ body{zoom:var(--z,1)}
     <li>아침에 보물1이 "내가 만든 퀘스트" 칸을 직접 채워요. 레벨이 오를수록 칸이 늘어나고, 7레벨부터는 쓰기와 3학년 준비 공부를 보물1이 직접 계획해요.</li>
     <li>내가 만든 퀘스트는 15점, 다 지키면 계획 달성 보너스 20점이라 스스로 세운 계획일수록 점수가 커요.</li>
     <li>주간 보물상자: 이번 주(월~일) 500점이면 주말 활동 고르기, 650점이면 잠자리 15분 늦게 자기.</li>
-    <li>📷 버튼으로 퀘스트 사진을 찍으면 퀘스트가 완료돼요. 사진은 확인에만 쓰고 저장하지 않아요. 사진으로 인증한 퀘스트는 📸로 표시돼요.</li>
+    <li>📷 버튼으로 퀘스트 사진을 찍으면 ⏳ 엄마 확인 대기가 돼요. 엄마가 사진을 보고 비밀번호 4자리로 승인하면 퀘스트가 완료돼요. 사진은 승인하거나 "다시 하기"를 누르면 폰에서 지워져요. 사진은 확인에만 쓰고 저장하지 않아요. 사진으로 인증한 퀘스트는 📸로 표시돼요.</li>
     <li>한 번 받은 점수는 빼앗지 않아요. 못 한 퀘스트는 체크하지 않을 뿐이에요.</li>
     <li>게임 시간을 보상으로 걸지 않아요. 이 판 자체가 게임이에요.</li>
     <li>이 페이지는 보물1 폰 전용이에요. 체크 기록은 이 폰에만 저장되니, 저녁마다 "기록 주고받기"로 엄마에게 보내 주세요.</li>
@@ -489,17 +494,17 @@ function render(){
  $('lv').textContent='LV '+l;$('title').textContent=LV[l-1][1];$('badge').innerHTML=pick(LV[l-1][2]);
  $('xpbar').style.width=(hi>lo?Math.min(100,(x-lo)/(hi-lo)*100):100)+'%';
  $('xptxt').textContent=`경험치 ${x}`+(LV[l]?` · 다음 "${LV[l][1]}"까지 ${hi-x}`:' · 최고 레벨!');
- drawMap(l);
+ drawMap(l);pdRender();
  {const n=ores().length;$('orehint').textContent=n?`오늘 캘 블록 ${n}개! 블록 옆으로 가서 ⛏ 캐기 (블록을 눌러도 돼요)`:'퀘스트를 체크하면 지도에 캘 블록이 생겨요. 화살표·버튼으로 움직여요'}
  const d=parse(cur),[pt]=period(cur);
  $('dlabel').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
  $('period').textContent=pt;
  const day=S.days[cur]||{done:{},own:[]};
- $('fixed').innerHTML=quests(cur,l).map(id=>{const [n,xp,t]=Q[id],on=day.done&&day.done[id];return `<li class="${on?'on':''}"><button class="ck" data-q="${id}" aria-pressed="${!!on}" aria-label="${esc(n)}">${on?'✓':''}</button><span class="nmw">${mat(MAT[id])}<span><span class="nm">${esc(n)}</span><span class="tag">${M[MAT[id]][0]} 캐기${t?' · '+esc(t):''}</span></span></span><button class="cam" data-cq="${id}" aria-label="${esc(n)} 사진으로 인증">${day.pv&&day.pv[id]?'📸':'📷'}</button><span class="xp">+${xp}</span></li>`}).join('');
+ $('fixed').innerHTML=quests(cur,l).map(id=>{const [n,xp,t]=Q[id],on=day.done&&day.done[id];return `<li class="${on?'on':''}"><button class="ck" data-q="${id}" aria-pressed="${!!on}" aria-label="${esc(n)}">${on?'✓':''}</button><span class="nmw">${mat(MAT[id])}<span><span class="nm">${esc(n)}</span><span class="tag">${M[MAT[id]][0]} 캐기${t?' · '+esc(t):''}</span></span></span><button class="cam" data-cq="${id}" aria-label="${esc(n)} 사진으로 인증">${day.pv&&day.pv[id]?'📸':PD[cur]&&PD[cur][id]?'⏳':'📷'}</button><span class="xp">+${xp}</span></li>`}).join('');
  const n=slots(l),own=day.own||[];
  $('ownnote').textContent=`(${n}칸, 하나에 +15)`;
  let h='';
- for(let i=0;i<n;i++){const o=own[i]||{t:'',done:false};h+=`<li class="${o.done?'on':''}"><button class="ck" data-o="${i}" aria-pressed="${!!o.done}" aria-label="내 퀘스트 ${i+1} 완료">${o.done?'✓':''}</button><span class="nmw">${mat('dia')}<input id="own${i}" data-i="${i}" value="${esc(o.t)}" placeholder="${l>=7&&i<2?'오늘 공부 계획 (예: 독서록 쓰기)':'내가 정한 퀘스트'}" maxlength="40" aria-label="내 퀘스트 ${i+1}"></span><button class="cam" data-co="${i}" aria-label="내 퀘스트 ${i+1} 사진으로 인증">${o.pv?'📸':'📷'}</button><span class="xp">+15</span></li>`}
+ for(let i=0;i<n;i++){const o=own[i]||{t:'',done:false};h+=`<li class="${o.done?'on':''}"><button class="ck" data-o="${i}" aria-pressed="${!!o.done}" aria-label="내 퀘스트 ${i+1} 완료">${o.done?'✓':''}</button><span class="nmw">${mat('dia')}<input id="own${i}" data-i="${i}" value="${esc(o.t)}" placeholder="${l>=7&&i<2?'오늘 공부 계획 (예: 독서록 쓰기)':'내가 정한 퀘스트'}" maxlength="40" aria-label="내 퀘스트 ${i+1}"></span><button class="cam" data-co="${i}" aria-label="내 퀘스트 ${i+1} 사진으로 인증">${o.pv?'📸':PD[cur]&&PD[cur]['o'+i]?'⏳':'📷'}</button><span class="xp">+15</span></li>`}
  if(l<7)h+=`<li class="lock"><span class="ck" style="display:grid;place-items:center">🔒</span><span>레벨 ${[3,5,7].find(v=>v>l)}이 되면 칸이 늘어나요</span><span></span></li>`;
  $('own').innerHTML=h;
  const filled=own.slice(0,n).filter(o=>o&&o.t&&o.t.trim()),ok=filled.filter(o=>o.done).length;
@@ -565,6 +570,25 @@ let camT=null,smp=null;
 (async()=>{try{if(window.claude&&window.claude.use)smp=await window.claude.use('sample')}catch(e){}})();
 function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,768/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.8)};im.onerror=no;im.src=u})}
 function pmShow(t,re){$('pmt').textContent=t;$('pmre').hidden=!re;$('pmok').hidden=false;$('pm').classList.add('on')}
+// 엄마 확인: 사진은 이 폰에만 잠깐 보관하고, 승인하거나 다시 하기를 누르면 지워요
+let PD={};try{PD=JSON.parse(localStorage.getItem('sj-pend')||'{}')||{}}catch(e){}
+const pdSave=()=>{try{localStorage.setItem('sj-pend',JSON.stringify(PD))}catch(e){toast('사진이 너무 많아요. 엄마 확인을 먼저 해 주세요')}};
+const pdKey=t=>t.q?t.q:'o'+t.o;
+function thumb(b){return new Promise(ok=>{const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};im.onerror=()=>ok('');im.src=u})}
+async function pendAdd(b){const t=camT;if(!t)return;(PD[cur]=PD[cur]||{})[pdKey(t)]=await thumb(b);pdSave();camT=null;render()}
+function pdName(d,k){return k[0]==='o'&&!Q[k]?(((S.days[d]||{}).own||[])[+k.slice(1)]||{}).t||'내 퀘스트':Q[k]?Q[k][0]:k}
+function pdRender(){const L=[];for(const d in PD)for(const k in PD[d])L.push([d,k]);
+ $('pend').hidden=!L.length;
+ $('pendl').innerHTML=L.map(([d,k])=>{const dt=parse(d);return `<div class="pi"><img src="${esc(PD[d][k])}" alt="인증 사진"><div><b>${esc(pdName(d,k))}</b><div class="muted">${dt.getMonth()+1}월 ${dt.getDate()}일</div><div class="brow"><button data-pa="${esc(d)}|${esc(k)}">✓ 완료 승인</button><button data-pr="${esc(d)}|${esc(k)}">다시 하기</button></div></div></div>`}).join('')}
+let pinAct=null;
+function askPin(f){const has=localStorage.getItem('sj-pin');pinAct=f;$('pinbox').hidden=false;$('pin').value='';$('pinmsg').textContent=has?'엄마 비밀번호 4자리':'처음이에요. 엄마 비밀번호 4자리를 정해 주세요';$('pin').focus()}
+$('pinok').addEventListener('click',()=>{const v=$('pin').value,has=localStorage.getItem('sj-pin');if(!/^\d{4}$/.test(v)){$('pinmsg').textContent='숫자 4자리를 넣어 주세요';return}
+ if(!has){try{localStorage.setItem('sj-pin',btoa(v))}catch(e){}}else if(has!==btoa(v)){$('pinmsg').textContent='비밀번호가 달라요';$('pin').value='';return}
+ $('pinbox').hidden=true;const f=pinAct;pinAct=null;f&&f()});
+$('pinx').addEventListener('click',()=>{$('pinbox').hidden=true;pinAct=null});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-pa],button[data-pr]');if(!b)return;const [d,k]=(b.dataset.pa||b.dataset.pr).split('|');
+ askPin(()=>{if(b.dataset.pa){const sv=cur;cur=d;camT=k[0]==='o'&&!Q[k]?{o:+k.slice(1)}:{q:k};camDone();camT=null;cur=sv;toast('엄마 확인 완료! 퀘스트 완료 ⛏')}else toast('다시 해 볼까요?');
+  delete PD[d][k];if(!Object.keys(PD[d]).length)delete PD[d];pdSave();render()})});
 function camDone(){const t=camT;if(!t)return;
  if(t.q){mut(d=>{d.done[t.q]=true;d.pv=d.pv||{};d.pv[t.q]=1});fx(`[data-q="${t.q}"]`,M[MAT[t.q]][1],Q[t.q][1])}
  else{mut(d=>{const o=d.own[t.o];if(o){o.done=true;o.pv=1}});fx(`[data-o="${t.o}"]`,M.dia[1],15)}}
@@ -574,7 +598,7 @@ $('camin').addEventListener('change',async e=>{
  let b;try{b=await shrink(f)}catch(er){toast('사진을 열 수 없어요');return}
  $('pmi').src=URL.createObjectURL(b);$('pmt').textContent='사진을 살펴보는 중…';$('pmre').hidden=true;$('pmok').hidden=true;$('pm').classList.add('on');
  let can=false;try{can=smp&&(await smp.limits()).images}catch(er){}
- if(!can){camDone();pmShow('사진 고마워요! 퀘스트 완료 ⛏',false);return}
+ if(!can){await pendAdd(b);pmShow('사진 고마워요! 엄마가 확인하면 퀘스트 완료예요 ⏳',false);return}
  try{
   const r=await smp.json(`초등학교 2학년 아이가 "${name}" 퀘스트를 했다는 인증 사진을 올렸어요. 사진에 이 퀘스트와 관련된 장면이나 물건(예: 갠 이불, 책, 공책, 숙제, 운동복, 정리된 방)이 보이면 통과예요. 너무 엄격하게 보지 말고, 관련이 전혀 없을 때만 통과시키지 마세요. 사람 얼굴이나 개인 정보는 말하지 마세요. JSON으로만 답하세요: {"ok": true 또는 false, "msg": "아이에게 하는 다정한 한 문장. 통과면 구체적으로 칭찬, 아니면 무엇을 찍으면 좋을지 알려 주기"}`,{images:[b],modelTier:'quick'});
   if(r&&r.ok){camDone();pmShow((r.msg||'잘했어요!')+' 퀘스트 완료 ⛏',false)}
