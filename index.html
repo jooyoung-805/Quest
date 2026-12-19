@@ -106,6 +106,9 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .gl dt{font-family:Jua,sans-serif;font-size:18px;color:var(--gold);margin-top:8px}
 .gl dd{margin:0 0 4px}
 .snd{font-size:14px}
+#dq{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:20;padding:16px}#dq.on{display:grid}
+#dq>div{background:var(--card);border:4px solid var(--line);padding:16px;max-width:420px;width:100%;text-align:center}
+#dqt{font-family:Jua,sans-serif;font-size:20px;color:var(--gold)}#dqm{min-height:1.4em;margin-top:8px}
 .wg{margin-bottom:20px}.wgh{display:flex;justify-content:space-between;margin-top:12px;font-family:Jua,sans-serif;color:var(--gold)}
 .wgq{text-align:center;padding:14px;margin:8px 0;background:var(--card2);border:3px solid var(--line)}
 .wgq .em{font-size:64px;line-height:1.1}.wgq .ko{font-family:Jua,sans-serif;font-size:24px}
@@ -308,6 +311,7 @@ body{zoom:var(--z,1)}
 <div class="toast" id="toast"></div>
 <input type="file" id="camin" accept="image/*" capture="environment" hidden>
 <div id="cm" role="dialog" aria-modal="true" aria-labelledby="cmt"><div><div id="cmt">제작대</div><div class="crow"><div class="cg" id="cmg"></div><span class="carr">➜</span><div class="cres" id="cmr"></div></div><div id="cmx"></div><button id="cmok" hidden>확인</button></div></div>
+<div id="dq" role="dialog" aria-modal="true" aria-labelledby="dqt"><div><div id="dqt" class="ko">블록을 캐려면 문제를 맞혀요!</div><div id="dqq" class="wgq"></div><div id="dqc" class="wgc"></div><div id="dqm" class="muted"></div><div class="brow" style="justify-content:center;margin-top:8px"><button id="dqx">그만하기</button></div></div></div>
 <div id="pm" role="dialog" aria-modal="true" aria-labelledby="pmt"><div><img id="pmi" alt="올린 사진"><div id="pmt"></div><div class="brow"><button id="pmre" hidden>다시 찍기</button><button id="pmok">확인</button></div></div></div>
 <script>
 {
@@ -447,6 +451,10 @@ const gy=px=>{const c=Math.max(0,Math.min(COLS-1,Math.floor((px+12)/20)));return
 const wx0=()=>Math.max(0,...Object.keys(S.days).map(weekXP));
 // 블록 지형 지도
 const B=20,COLS=50,H=[5,5,6,6,6,5,5,4,4,5,6,7,7,6,6,5,5,5,6,6,7,7,7,6,5,5,4,4,5,5,6,6,7,8,8,7,6,6,5,5,6,6,6,6,6,6,6,6,6,6];
+// 땅 파기: 단어를 맞히면 캐릭터 앞 블록을 캘 수 있어요 (이 기기에 저장)
+let DIG={};try{DIG=JSON.parse(localStorage.getItem('sj-dig')||'{}')||{}}catch(e){}
+H.forEach((v,i)=>{H[i]=Math.max(2,v-(DIG[i]||0))});
+const NODIG=[2,3,4,13,14,15,26,27,28,42,43,44,45,46,47,48,49];
 function rnd(i){const x=Math.sin(i*99.13)*43758.5;return x-Math.floor(x)}
 // 블록 질감 (4px 픽셀 무늬)
 function px5(id,pal,seed,extra=''){let o=`<pattern id="${id}" width="20" height="20" patternUnits="userSpaceOnUse">`;
@@ -523,7 +531,7 @@ function render(){
   if(all&&dn===all&&!$('fixed').closest('.card').classList.contains('showdone'))fx_.insertAdjacentHTML('beforeend','<li class="alldone" style="display:block">오늘의 퀘스트를 모두 끝냈어요! ⛏</li>');
   const t=$('tgdone');t.hidden=!(dn+od);t.textContent=$('fixed').closest('.card').classList.contains('showdone')?'완료한 퀘스트 숨기기':`✓ 완료한 퀘스트 ${dn+od}개 보기`}
  drawMap(l);pdRender();
- {const n=ores().length;$('orehint').textContent=n?`오늘 캘 블록 ${n}개! 블록 옆으로 가서 ⛏ 캐기 (블록을 눌러도 돼요)`:'퀘스트를 체크하면 지도에 캘 블록이 생겨요. 화살표·버튼으로 움직여요'}
+ {const n=ores().length;$('orehint').textContent=n?`오늘 캘 블록 ${n}개! 블록 옆으로 가서 ⛏ 캐기 (블록을 눌러도 돼요)`:'⛏ 캐기를 누르면 단어 문제가 나와요. 맞히면 앞에 있는 땅을 캘 수 있어요!'}
  const d=parse(cur),[pt]=period(cur);
  $('dlabel').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
  $('period').textContent=pt;
@@ -575,6 +583,34 @@ function persist(k){
  }catch(e){$('save').textContent='이 기기에만 저장했어요'}},600);
 }
 let pk=null;
+let dg=null;
+function digTarget(){const c=Math.max(0,Math.min(COLS-1,Math.floor((hp.x+12)/20)))+(hp.dir<0?-1:1);return c}
+function digAsk(){
+ if(swinging||!$('hero'))return;const c=digTarget();
+ if(c<0||c>=COLS||NODIG.includes(c)){$('say').textContent='여기는 캘 수 없어! 다른 곳으로 가 보자';return}
+ if(H[c]<=2){$('say').textContent='너무 깊어! 더는 못 파';return}
+ const e=Math.random()<.5;let q;
+ if(e){const w=EW[Math.floor(Math.random()*EW.length)];q={h:`<div class="em">${w[0]}</div><div class="ko">${esc(w[1])}</div>`,o:shuf([w[2],...shuf(EW.filter(x=>x!==w)).slice(0,3).map(x=>x[2])]),a:w[2]}}
+ else{const w=KW[Math.floor(Math.random()*KW.length)];q={h:`<div class="ko">${esc(w[2])}</div>`,o:shuf([w[0],w[1]]),a:w[0]==='뵈요'?'봬요':w[0]}}
+ dg={c,q,lock:false};$('dqq').innerHTML=q.h;$('dqc').innerHTML=q.o.map(o=>`<button data-da="${esc(o)}">${esc(o)}</button>`).join('');$('dqm').textContent=e?'알맞은 영어 단어는?':'괄호에 맞는 말은?';$('dq').classList.add('on');
+}
+function digDo(c){ // 블록 캐기 애니메이션 후 지형 낮추기
+ const depth=DIG[c]||0,v=rnd(c*31+3+depth);
+ const m=depth<3?['흙','#8b5a2b']:v>.94?['다이아몬드','#4ee6d6']:v>.88?['금','#ffcf3a']:v>.8?['철','#d8a07a']:v>.7?['석탄','#2b2b2b']:['돌','#8a8a8a'];
+ hp.dir=c*20>=hp.x?1:-1;swinging=true;let n=0;const tl=$('tool');
+ const sw=()=>{n++;tl&&tl.setAttribute('transform','rotate(80 23 30)');beep(140+n*30,.05);
+  setTimeout(()=>{tl&&tl.setAttribute('transform','');if(n<3)setTimeout(sw,110);else{
+   swinging=false;H[c]--;DIG[c]=depth+1;try{localStorage.setItem('sj-dig',JSON.stringify(DIG))}catch(e){}
+   S.dug=(S.dug||0)+1;try{localStorage.setItem('sj-dugn',String(S.dug))}catch(e){}
+   beep(880,.06);setTimeout(()=>beep(1320,.1),70);render();$('say').textContent=m[0]+' 블록 획득! (지금까지 '+S.dug+'개)';saidAt=-2}},150)};
+ sw();
+}
+try{S.dug=+localStorage.getItem('sj-dugn')||0}catch(e){}
+$('dqc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!dg||dg.lock)return;dg.lock=true;const ok=b.dataset.da===dg.q.a;
+ b.classList.add(ok?'ok':'no');if(!ok)$('dqc').querySelectorAll('button').forEach(x=>{if(x.dataset.da===dg.q.a)x.classList.add('ok')});
+ if(ok){$('dqm').textContent='정답! 곡괭이를 휘둘러요 ⛏';beep(880,.08);setTimeout(()=>{$('dq').classList.remove('on');scrollTo({top:0,behavior:'smooth'});digDo(dg.c);dg=null},600)}
+ else{beep(160,.15);$('dqm').textContent=`블록이 단단해요! 정답은 "${dg.q.a}"`;setTimeout(()=>{$('dq').classList.remove('on');dg=null},1700)}});
+$('dqx').addEventListener('click',()=>{$('dq').classList.remove('on');dg=null});
 // 단어 광산: 영어 단어 고르기 / 한글 맞춤법 고르기
 const EW=[["🍎", "사과", "apple"], ["👶", "아기", "baby"], ["🎒", "가방", "bag"], ["⚽", "공", "ball"], ["🍌", "바나나", "banana"], ["🐻", "곰", "bear"], ["🛏️", "침대", "bed"], ["🐝", "벌", "bee"], ["🚲", "자전거", "bike"], ["🐦", "새", "bird"], ["⚫", "검은색", "black"], ["🔵", "파란색", "blue"], ["🚤", "보트", "boat"], ["📚", "책", "book"], ["📦", "상자", "box"], ["👦", "소년", "boy"], ["🍞", "빵", "bread"], ["👦", "남자 형제", "brother"], ["🟤", "갈색", "brown"], ["🚌", "버스", "bus"], ["🦋", "나비", "butterfly"], ["🍰", "케이크", "cake"], ["🐫", "낙타", "camel"], ["🧢", "모자", "cap"], ["🚗", "자동차", "car"], ["🥕", "당근", "carrot"], ["🐱", "고양이", "cat"], ["🪑", "의자", "chair"], ["🐔", "닭", "chicken"], ["🧒", "아이", "child"], ["🏙️", "도시", "city"], ["⏰", "시계", "clock"], ["☁️", "구름", "cloud"], ["🪙", "동전", "coin"], ["🐮", "소", "cow"], ["🖍️", "크레용", "crayon"], ["🍪", "쿠키", "cookie"], ["💃", "춤추다", "dance"], ["👨", "아빠", "dad"], ["🌙", "밤", "night"], ["🦌", "사슴", "deer"], ["🐶", "개", "dog"], ["🐬", "돌고래", "dolphin"], ["🚪", "문", "door"], ["🦆", "오리", "duck"], ["👂", "귀", "ear"], ["🌍", "지구", "earth"], ["🥚", "달걀", "egg"], ["🐘", "코끼리", "elephant"], ["👀", "눈", "eye"], ["👪", "가족", "family"], ["🧑‍🌾", "농부", "farmer"], ["🍴", "포크", "fork"], ["🐸", "개구리", "frog"], ["🍟", "감자튀김", "fries"], ["🐟", "물고기", "fish"], ["🌸", "꽃", "flower"], ["🦶", "발", "foot"], ["🦊", "여우", "fox"], ["🤝", "친구", "friend"], ["🍇", "포도", "grape"], ["🟢", "초록색", "green"], ["👧", "소녀", "girl"], ["🎁", "선물", "gift"], ["🦒", "기린", "giraffe"], ["🐐", "염소", "goat"], ["🥅", "골", "goal"], ["🖐️", "손", "hand"], ["🎩", "모자", "hat"], ["❤️", "마음", "heart"], ["🐴", "말", "horse"], ["🏠", "집", "house"], ["🏥", "병원", "hospital"], ["🍦", "아이스크림", "ice cream"], ["🧃", "주스", "juice"], ["🔑", "열쇠", "key"], ["👑", "왕", "king"], ["🪁", "연", "kite"], ["🔪", "칼", "knife"], ["🍋", "레몬", "lemon"], ["🦁", "사자", "lion"], ["🍈", "멜론", "melon"], ["🥛", "우유", "milk"], ["🐒", "원숭이", "monkey"], ["👩", "엄마", "mom"], ["🌙", "달", "moon"], ["⛰️", "산", "mountain"], ["🐭", "쥐", "mouse"], ["👄", "입", "mouth"], ["🎵", "음악", "music"], ["👃", "코", "nose"], ["🗒️", "공책", "notebook"], ["🍊", "오렌지", "orange"], ["🦉", "부엉이", "owl"], ["🐼", "판다", "panda"], ["🍐", "배", "pear"], ["✏️", "연필", "pencil"], ["🐷", "돼지", "pig"], ["🍍", "파인애플", "pineapple"], ["🍕", "피자", "pizza"], ["🌏", "세계", "world"], ["🐧", "펭귄", "penguin"], ["👸", "공주", "princess"], ["🐰", "토끼", "rabbit"], ["🌈", "무지개", "rainbow"], ["🌧️", "비", "rain"], ["🔴", "빨간색", "red"], ["🍚", "밥", "rice"], ["💍", "반지", "ring"], ["🤖", "로봇", "robot"], ["🚀", "로켓", "rocket"], ["🌹", "장미", "rose"], ["🏫", "학교", "school"], ["🌊", "바다", "sea"], ["🦈", "상어", "shark"], ["🐑", "양", "sheep"], ["🚢", "배(타는)", "ship"], ["👕", "셔츠", "shirt"], ["👟", "신발", "shoes"], ["👩", "여자 형제", "sister"], ["⛷️", "스키", "ski"], ["🐍", "뱀", "snake"], ["❄️", "눈(내리는)", "snow"], ["🧦", "양말", "socks"], ["🥄", "숟가락", "spoon"], ["⭐", "별", "star"], ["🍓", "딸기", "strawberry"], ["☀️", "해", "sun"], ["🏊", "수영하다", "swim"], ["🐯", "호랑이", "tiger"], ["🍅", "토마토", "tomato"], ["🦷", "이", "tooth"], ["🚂", "기차", "train"], ["🌳", "나무", "tree"], ["🚚", "트럭", "truck"], ["🐢", "거북이", "turtle"], ["☂️", "우산", "umbrella"], ["💧", "물", "water"], ["🍉", "수박", "watermelon"], ["⚪", "흰색", "white"], ["🪟", "창문", "window"], ["🐺", "늑대", "wolf"], ["🟡", "노란색", "yellow"], ["🦓", "얼룩말", "zebra"], ["🦁", "동물원", "zoo"], ["🍔", "햄버거", "hamburger"], ["📷", "카메라", "camera"], ["🎂", "생일", "birthday"], ["🧑‍🍳", "요리사", "cook"], ["👨‍⚕️", "의사", "doctor"], ["👮", "경찰관", "police"], ["👩‍🏫", "선생님", "teacher"], ["🧑‍🎓", "학생", "student"], ["🏃", "달리다", "run"], ["🦘", "뛰다", "jump"], ["📖", "읽다", "read"], ["✍️", "쓰다", "write"], ["🎤", "노래하다", "sing"], ["🍽️", "먹다", "eat"], ["😴", "자다", "sleep"], ["😊", "행복한", "happy"], ["😢", "슬픈", "sad"], ["🥶", "추운", "cold"], ["🥵", "더운", "hot"], ["🐘", "큰", "big"], ["🐜", "작은", "small"], ["1️⃣", "하나", "one"], ["2️⃣", "둘", "two"], ["3️⃣", "셋", "three"], ["🖐️", "다섯", "five"], ["🔟", "열", "ten"], ["🌅", "아침", "morning"], ["📅", "월요일", "Monday"], ["🍂", "가을", "fall"], ["🌼", "봄", "spring"], ["🏖️", "여름", "summer"], ["⛄", "겨울", "winter"]]; // 초등 필수 영단어 800에서 그림으로 보여 줄 수 있는 단어
 const KW=[['같이','가치','친구와 ( ) 놀아요'],['깨끗이','깨끗히','손을 ( ) 씻어요'],['며칠','몇일','방학이 ( ) 남았어요?'],['됐다','됬다','숙제가 다 ( )'],['안 먹어','않 먹어','나는 당근을 ( )'],['웬일이야','왠일이야','( )? 일찍 일어났네!'],['왠지','웬지','( ) 기분이 좋아요'],['어떡해','어떻해','숙제를 두고 왔어, ( )!'],['금세','금새','( ) 다 먹었어요'],['설거지','설겆이','저녁 먹고 ( )를 도와요'],['베개','배개','( )를 베고 자요'],['찌개','찌게','된장( )가 맛있어요'],['일부러','일부로','( ) 그런 게 아니에요'],['오랜만에','오랫만에','( ) 할머니를 만났어요'],['희한하다','희안하다','정말 ( )'],['굳이','구지','( ) 안 가도 돼요'],['뵈요','봬요','선생님, 내일 ( )'],['역할','역활','내 ( )은 반장이에요'],['얘기','예기','재미있는 ( )를 들었어요'],['낫다','낳다','감기가 다 ( )'],['맞히다','맞추다','퀴즈 정답을 ( )'],['가르쳐','가리켜','엄마가 구구단을 ( ) 줬어요'],['로서','로써','형으로( ) 동생을 도와요'],['돼요','되요','이제 놀아도 ( )?'],['해돋이','해도지','새해 ( )를 봤어요'],['곰곰이','곰곰히','( ) 생각해 봐요'],['틈틈이','틈틈히','( ) 책을 읽어요'],['솔직히','솔직이','( ) 말해 줘']];
@@ -689,9 +725,9 @@ const jump=()=>{if(!$('hero')||hp.jy<0)return;hp.vy=-480;hp.jy=-.01;beep(520,.06
 let swinging=false;
 function mine(){
  if(swinging||!$('hero'))return;
- const os=ores();if(!os.length){$('say').textContent='오늘 캘 블록을 다 캤어! 퀘스트를 하면 또 생겨';return}
+ const os=ores();if(!os.length){digAsk();return}
  const near=os.filter(o=>Math.abs(o.x-hp.x)<=34).sort((a,b)=>Math.abs(a.x-hp.x)-Math.abs(b.x-hp.x))[0];
- if(!near){const n=os.sort((a,b)=>Math.abs(a.x-hp.x)-Math.abs(b.x-hp.x))[0];$('say').textContent=(n.x<hp.x?'◀ 왼쪽':'오른쪽 ▶')+'에 블록이 있어!';return}
+ if(!near){digAsk();return}
  hp.dir=near.x>=hp.x?1:-1;$('herob').setAttribute('transform',hp.dir<0?'translate(24 0) scale(-1 1)':'');
  swinging=true;let n=0;const tl=$('tool');
  const oe=document.querySelector(`.ore[data-k="${near.k}"]`),ot=oe&&oe.getAttribute('transform');
