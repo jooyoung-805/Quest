@@ -106,6 +106,13 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .gl dt{font-family:Jua,sans-serif;font-size:18px;color:var(--gold);margin-top:8px}
 .gl dd{margin:0 0 4px}
 .snd{font-size:14px}
+.wg{margin-bottom:20px}.wgh{display:flex;justify-content:space-between;margin-top:12px;font-family:Jua,sans-serif;color:var(--gold)}
+.wgq{text-align:center;padding:14px;margin:8px 0;background:var(--card2);border:3px solid var(--line)}
+.wgq .em{font-size:64px;line-height:1.1}.wgq .ko{font-family:Jua,sans-serif;font-size:24px}
+.wgc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wgc button{font-family:Jua,sans-serif;font-size:22px;min-height:56px}
+.wgc button.ok{background:var(--grass);color:#fff}.wgc button.no{background:#c43c3c;color:#fff}
+#wgm{min-height:1.5em;margin-top:8px;text-align:center}
 .q li.on{display:none}.showdone .q li.on{display:grid}.q li.on.jd{display:grid;animation:gone 1s forwards}
 @keyframes gone{55%{opacity:1;transform:none}100%{opacity:0;transform:translateX(60px)}}
 .alldone{font-family:Jua,sans-serif;font-size:20px;color:var(--gold);padding:10px;text-align:center;border:3px dashed var(--line)}
@@ -248,6 +255,17 @@ body{zoom:var(--z,1)}
    </aside>
   </div>
 
+  <section class="card px wg" id="wg">
+   <h2>단어 광산</h2>
+   <p class="muted">5문제 중 4개 이상 맞히면 하루에 한 번 경험치를 받아요. 영어 +10, 한글 +10.</p>
+   <div class="brow"><button id="wge">🔤 영어 단어</button><button id="wgk">가 한글 맞춤법</button></div>
+   <div id="wgb" hidden>
+    <div class="wgh"><span id="wgn"></span><span id="wgs"></span></div>
+    <div id="wgq" class="wgq"></div>
+    <div id="wgc" class="wgc"></div>
+    <div id="wgm" class="muted"></div>
+   </div>
+  </section>
   <section class="card px sync">
    <h2>기록 주고받기</h2>
    <p class="muted">로그인하지 않은 폰(보물1 폰)과 엄마 폰의 기록을 맞추는 방법이에요. 한쪽에서 <b>기록 복사</b>를 눌러 카톡이나 문자로 보내고, 다른 쪽에서 <b>받은 기록 넣기</b>에 붙여 넣으면 두 기록이 합쳐져요. 지운 체크는 되살아날 수 있어요(체크는 더해지기만 해요).</p>
@@ -307,6 +325,7 @@ const slots=l=>l>=7?5:l>=5?3:l>=3?2:1;
 const pick=c=>`<svg viewBox="0 0 8 8" aria-hidden="true"><rect x="1" y="1" width="5" height="1" fill="${c}"/><rect x="5" y="2" width="2" height="1" fill="${c}"/><rect x="6" y="3" width="1" height="2" fill="${c}"/><rect x="0" y="2" width="1" height="1" fill="${c}"/><rect x="4" y="3" width="1" height="1" fill="#6b4422"/><rect x="3" y="4" width="1" height="1" fill="#6b4422"/><rect x="2" y="5" width="1" height="1" fill="#6b4422"/><rect x="1" y="6" width="1" height="1" fill="#6b4422"/><rect x="0" y="7" width="1" height="1" fill="#6b4422"/></svg>`;
 
 const Q={
+ eg:['영어 단어 게임 4개 이상',10,''],kg:['한글 맞춤법 게임 4개 이상',10,''],
  bed:['일어나서 이불 개기',5,'아침'],wash:['양치·세수하기',5,'아침'],dress:['스스로 옷 입고 잠옷 정리',5,'아침'],
  plan:['아침에 오늘 할 일 정하기',10,'5분'],check:['자기 전 ○△✕ 체크',10,'5분'],
  read:['책 30분 읽고 엄마에게 이야기하기',20,'35분'],chore:['집안일 하나',10,''],
@@ -319,7 +338,7 @@ const Q={
 };
 // 퀘스트마다 캐는 광물
 const M={wool:['양털','#f4f1ea'],wood:['나무','#a0703c'],stone:['돌','#8a8a8a'],coal:['석탄','#2b2b2b'],iron:['철','#e2c4a8'],gold:['금','#ffcf3a'],book:['책','#8b3a3a'],apple:['사과','#e04848'],emer:['에메랄드','#3ddc6b'],dia:['다이아몬드','#4ee6d6']};
-const MAT={bed:'wool',wash:'wool',dress:'wool',plan:'wood',check:'wood',next:'wood',rest:'wood',read:'book',talk:'book',w1:'coal',w2:'coal',w3:'coal',ns:'coal',non:'coal',p1:'iron',p2:'iron',p3:'iron',p4:'iron',ebs:'iron',en:'gold',chore:'stone',gum:'apple',tkd:'apple',tkd7:'apple',boss:'emer'};
+const MAT={eg:'gold',kg:'coal',bed:'wool',wash:'wool',dress:'wool',plan:'wood',check:'wood',next:'wood',rest:'wood',read:'book',talk:'book',w1:'coal',w2:'coal',w3:'coal',ns:'coal',non:'coal',p1:'iron',p2:'iron',p3:'iron',p4:'iron',ebs:'iron',en:'gold',chore:'stone',gum:'apple',tkd:'apple',tkd7:'apple',boss:'emer'};
 const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
 function mat(m,cls='mi'){
  const c=M[m][1];let s='';
@@ -556,6 +575,29 @@ function persist(k){
  }catch(e){$('save').textContent='이 기기에만 저장했어요'}},600);
 }
 let pk=null;
+// 단어 광산: 영어 단어 고르기 / 한글 맞춤법 고르기
+const EW=[["🍎", "사과", "apple"], ["👶", "아기", "baby"], ["🎒", "가방", "bag"], ["⚽", "공", "ball"], ["🍌", "바나나", "banana"], ["🐻", "곰", "bear"], ["🛏️", "침대", "bed"], ["🐝", "벌", "bee"], ["🚲", "자전거", "bike"], ["🐦", "새", "bird"], ["⚫", "검은색", "black"], ["🔵", "파란색", "blue"], ["🚤", "보트", "boat"], ["📚", "책", "book"], ["📦", "상자", "box"], ["👦", "소년", "boy"], ["🍞", "빵", "bread"], ["👦", "남자 형제", "brother"], ["🟤", "갈색", "brown"], ["🚌", "버스", "bus"], ["🦋", "나비", "butterfly"], ["🍰", "케이크", "cake"], ["🐫", "낙타", "camel"], ["🧢", "모자", "cap"], ["🚗", "자동차", "car"], ["🥕", "당근", "carrot"], ["🐱", "고양이", "cat"], ["🪑", "의자", "chair"], ["🐔", "닭", "chicken"], ["🧒", "아이", "child"], ["🏙️", "도시", "city"], ["⏰", "시계", "clock"], ["☁️", "구름", "cloud"], ["🪙", "동전", "coin"], ["🐮", "소", "cow"], ["🖍️", "크레용", "crayon"], ["🍪", "쿠키", "cookie"], ["💃", "춤추다", "dance"], ["👨", "아빠", "dad"], ["🌙", "밤", "night"], ["🦌", "사슴", "deer"], ["🐶", "개", "dog"], ["🐬", "돌고래", "dolphin"], ["🚪", "문", "door"], ["🦆", "오리", "duck"], ["👂", "귀", "ear"], ["🌍", "지구", "earth"], ["🥚", "달걀", "egg"], ["🐘", "코끼리", "elephant"], ["👀", "눈", "eye"], ["👪", "가족", "family"], ["🧑‍🌾", "농부", "farmer"], ["🍴", "포크", "fork"], ["🐸", "개구리", "frog"], ["🍟", "감자튀김", "fries"], ["🐟", "물고기", "fish"], ["🌸", "꽃", "flower"], ["🦶", "발", "foot"], ["🦊", "여우", "fox"], ["🤝", "친구", "friend"], ["🍇", "포도", "grape"], ["🟢", "초록색", "green"], ["👧", "소녀", "girl"], ["🎁", "선물", "gift"], ["🦒", "기린", "giraffe"], ["🐐", "염소", "goat"], ["🥅", "골", "goal"], ["🖐️", "손", "hand"], ["🎩", "모자", "hat"], ["❤️", "마음", "heart"], ["🐴", "말", "horse"], ["🏠", "집", "house"], ["🏥", "병원", "hospital"], ["🍦", "아이스크림", "ice cream"], ["🧃", "주스", "juice"], ["🔑", "열쇠", "key"], ["👑", "왕", "king"], ["🪁", "연", "kite"], ["🔪", "칼", "knife"], ["🍋", "레몬", "lemon"], ["🦁", "사자", "lion"], ["🍈", "멜론", "melon"], ["🥛", "우유", "milk"], ["🐒", "원숭이", "monkey"], ["👩", "엄마", "mom"], ["🌙", "달", "moon"], ["⛰️", "산", "mountain"], ["🐭", "쥐", "mouse"], ["👄", "입", "mouth"], ["🎵", "음악", "music"], ["👃", "코", "nose"], ["🗒️", "공책", "notebook"], ["🍊", "오렌지", "orange"], ["🦉", "부엉이", "owl"], ["🐼", "판다", "panda"], ["🍐", "배", "pear"], ["✏️", "연필", "pencil"], ["🐷", "돼지", "pig"], ["🍍", "파인애플", "pineapple"], ["🍕", "피자", "pizza"], ["🌏", "세계", "world"], ["🐧", "펭귄", "penguin"], ["👸", "공주", "princess"], ["🐰", "토끼", "rabbit"], ["🌈", "무지개", "rainbow"], ["🌧️", "비", "rain"], ["🔴", "빨간색", "red"], ["🍚", "밥", "rice"], ["💍", "반지", "ring"], ["🤖", "로봇", "robot"], ["🚀", "로켓", "rocket"], ["🌹", "장미", "rose"], ["🏫", "학교", "school"], ["🌊", "바다", "sea"], ["🦈", "상어", "shark"], ["🐑", "양", "sheep"], ["🚢", "배(타는)", "ship"], ["👕", "셔츠", "shirt"], ["👟", "신발", "shoes"], ["👩", "여자 형제", "sister"], ["⛷️", "스키", "ski"], ["🐍", "뱀", "snake"], ["❄️", "눈(내리는)", "snow"], ["🧦", "양말", "socks"], ["🥄", "숟가락", "spoon"], ["⭐", "별", "star"], ["🍓", "딸기", "strawberry"], ["☀️", "해", "sun"], ["🏊", "수영하다", "swim"], ["🐯", "호랑이", "tiger"], ["🍅", "토마토", "tomato"], ["🦷", "이", "tooth"], ["🚂", "기차", "train"], ["🌳", "나무", "tree"], ["🚚", "트럭", "truck"], ["🐢", "거북이", "turtle"], ["☂️", "우산", "umbrella"], ["💧", "물", "water"], ["🍉", "수박", "watermelon"], ["⚪", "흰색", "white"], ["🪟", "창문", "window"], ["🐺", "늑대", "wolf"], ["🟡", "노란색", "yellow"], ["🦓", "얼룩말", "zebra"], ["🦁", "동물원", "zoo"], ["🍔", "햄버거", "hamburger"], ["📷", "카메라", "camera"], ["🎂", "생일", "birthday"], ["🧑‍🍳", "요리사", "cook"], ["👨‍⚕️", "의사", "doctor"], ["👮", "경찰관", "police"], ["👩‍🏫", "선생님", "teacher"], ["🧑‍🎓", "학생", "student"], ["🏃", "달리다", "run"], ["🦘", "뛰다", "jump"], ["📖", "읽다", "read"], ["✍️", "쓰다", "write"], ["🎤", "노래하다", "sing"], ["🍽️", "먹다", "eat"], ["😴", "자다", "sleep"], ["😊", "행복한", "happy"], ["😢", "슬픈", "sad"], ["🥶", "추운", "cold"], ["🥵", "더운", "hot"], ["🐘", "큰", "big"], ["🐜", "작은", "small"], ["1️⃣", "하나", "one"], ["2️⃣", "둘", "two"], ["3️⃣", "셋", "three"], ["🖐️", "다섯", "five"], ["🔟", "열", "ten"], ["🌅", "아침", "morning"], ["📅", "월요일", "Monday"], ["🍂", "가을", "fall"], ["🌼", "봄", "spring"], ["🏖️", "여름", "summer"], ["⛄", "겨울", "winter"]]; // 초등 필수 영단어 800에서 그림으로 보여 줄 수 있는 단어
+const KW=[['같이','가치','친구와 ( ) 놀아요'],['깨끗이','깨끗히','손을 ( ) 씻어요'],['며칠','몇일','방학이 ( ) 남았어요?'],['됐다','됬다','숙제가 다 ( )'],['안 먹어','않 먹어','나는 당근을 ( )'],['웬일이야','왠일이야','( )? 일찍 일어났네!'],['왠지','웬지','( ) 기분이 좋아요'],['어떡해','어떻해','숙제를 두고 왔어, ( )!'],['금세','금새','( ) 다 먹었어요'],['설거지','설겆이','저녁 먹고 ( )를 도와요'],['베개','배개','( )를 베고 자요'],['찌개','찌게','된장( )가 맛있어요'],['일부러','일부로','( ) 그런 게 아니에요'],['오랜만에','오랫만에','( ) 할머니를 만났어요'],['희한하다','희안하다','정말 ( )'],['굳이','구지','( ) 안 가도 돼요'],['뵈요','봬요','선생님, 내일 ( )'],['역할','역활','내 ( )은 반장이에요'],['얘기','예기','재미있는 ( )를 들었어요'],['낫다','낳다','감기가 다 ( )'],['맞히다','맞추다','퀴즈 정답을 ( )'],['가르쳐','가리켜','엄마가 구구단을 ( ) 줬어요'],['로서','로써','형으로( ) 동생을 도와요'],['돼요','되요','이제 놀아도 ( )?'],['해돋이','해도지','새해 ( )를 봤어요'],['곰곰이','곰곰히','( ) 생각해 봐요'],['틈틈이','틈틈히','( ) 책을 읽어요'],['솔직히','솔직이','( ) 말해 줘']];
+// 맞는 말이 첫 번째 (뵈요/봬요만 둘째가 정답)
+let wg=null;
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function wgStart(t){
+ const qs=t==='e'?shuf(EW).slice(0,5).map(w=>{const opts=shuf([w[2],...shuf(EW.filter(x=>x!==w)).slice(0,3).map(x=>x[2])]);return {h:`<div class="em">${w[0]}</div><div class="ko">${esc(w[1])}</div>`,o:opts,a:w[2]}})
+  :shuf(KW).slice(0,5).map(w=>{const ans=w[0]==='뵈요'?'봬요':w[0];return {h:`<div class="ko">${esc(w[2])}</div><div class="muted">괄호에 맞는 말을 골라요</div>`,o:shuf([w[0],w[1]]),a:ans}});
+ wg={t,qs,i:0,ok:0,lock:false};$('wgb').hidden=false;wgShow();
+}
+function wgShow(){const q=wg.qs[wg.i];$('wgn').textContent=`${wg.i+1} / 5`;$('wgs').textContent=`맞힌 개수 ${wg.ok}`;$('wgq').innerHTML=q.h;
+ $('wgc').innerHTML=q.o.map(o=>`<button data-wa="${esc(o)}">${esc(o)}</button>`).join('');$('wgm').textContent=wg.t==='e'?'알맞은 영어 단어를 골라요':'';wg.lock=false}
+function wgPick(b){if(!wg||wg.lock)return;wg.lock=true;const q=wg.qs[wg.i],ok=b.dataset.wa===q.a;
+ b.classList.add(ok?'ok':'no');if(!ok)$('wgc').querySelectorAll('button').forEach(x=>{if(x.dataset.wa===q.a)x.classList.add('ok')});
+ if(ok){wg.ok++;beep(880,.08);setTimeout(()=>beep(1320,.1),80);$('wgm').textContent='정답! 블록이 깨졌어요 ⛏'}else{beep(160,.15);$('wgm').textContent=`정답은 "${q.a}"예요`}
+ setTimeout(()=>{wg.i++;if(wg.i<5)wgShow();else wgEnd()},ok?800:1600)}
+function wgEnd(){const id=wg.t==='e'?'eg':'kg',k=key(new Date()),d=S.days[k],had=d&&d.done&&d.done[id];
+ $('wgq').innerHTML=`<div class="ko">5문제 중 ${wg.ok}개 맞혔어요!</div>`;$('wgc').innerHTML=`<button data-wr="${wg.t}">한 판 더</button>`;
+ if(wg.ok>=4&&!had){const sv=cur;cur=k;markJD(id);mut(dd=>{dd.done[id]=true});cur=sv;render();$('wgm').textContent=`+${Q[id][1]} 경험치 획득! 오늘의 단어 광산 완료`;toast(`단어 광산 +${Q[id][1]}`)}
+ else $('wgm').textContent=wg.ok>=4?'오늘 경험치는 이미 받았어요. 연습은 계속 할 수 있어요!':'4개 이상 맞히면 경험치를 받아요. 다시 도전!';wg.lock=true}
+$('wge').addEventListener('click',()=>wgStart('e'));$('wgk').addEventListener('click',()=>wgStart('k'));
+$('wgc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wr)wgStart(b.dataset.wr);else wgPick(b)});
 let jd=null,jdT=0;const markJD=k=>{jd=k;clearTimeout(jdT);jdT=setTimeout(()=>{jd=null;render()},1000)};
 $('tgdone').addEventListener('click',()=>{$('fixed').closest('.card').classList.toggle('showdone');render()});
 // 기록 주고받기 (로그인 없는 기기용)
