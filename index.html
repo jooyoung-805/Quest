@@ -134,6 +134,10 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .dgpad .go{background:var(--grass);color:#fff}.dgpad .hint{background:#5b2b8a;color:#fff;font-size:18px}
 .dgwin{text-align:center;font-family:Jua,sans-serif;font-size:26px;color:var(--gold)}
 @media(prefers-reduced-motion:reduce){#dgmon.in,#dgmon.hit,#dgmon.die,#dgmon.atk{animation:none}}
+#mvp{background:#c8a26a;color:#1f1d1b;font-family:Jua,sans-serif}
+#sto{color:#f4efe6;font-family:Jua,sans-serif}#sto .muted{font-family:inherit;font-size:13px;flex-basis:100%}
+.sto{display:inline-flex;align-items:center;gap:4px;min-width:0!important;padding:4px 8px;background:#5a4632;border:3px solid #1f1d1b;color:#fff;font-family:Jua,sans-serif;font-size:16px}
+.sto svg{width:22px;height:22px;shape-rendering:crispEdges}.sto.on{background:#ffcf3a;color:#1f1d1b}
 #mvd{background:#4ee6d6;color:#1f1d1b;font-family:Jua,sans-serif}
 .pad .mv{font-family:Jua,sans-serif;font-size:18px;min-height:52px;padding:0 14px}
 #dq{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:20;padding:16px}#dq.on{display:grid}
@@ -211,7 +215,7 @@ body{zoom:var(--z,1)}
   <p class="sub">퀘스트를 깨서 경험치를 모으고, 곡괭이를 업그레이드해서 3학년 성까지 가 보자!</p>
  </div>
  <div id="mapbox"><svg id="map" viewBox="0 0 1000 300" role="img" aria-label="블록 지형 모험 지도. 화살표 키나 아래 버튼으로 보물1을 움직여요"></svg></div>
- <div class="pad band"><div class="wrap"><button id="mvl" class="mv" aria-label="뒤로 걷기">◀ 뒤로</button><button id="mvj" class="mv">점프</button><button id="mvr" class="mv" aria-label="앞으로 걷기">앞으로 ▶</button><button id="mvm">⛏ 앞 캐기</button><button id="mvd" class="dn">⬇ 아래로 캐기</button><span class="muted" id="orehint">화살표 키·버튼으로 움직이고, 지도를 누르면 그쪽으로 걸어가요</span></div></div>
+ <div class="pad band"><div class="wrap"><button id="mvl" class="mv" aria-label="뒤로 걷기">◀ 뒤로</button><button id="mvj" class="mv">점프</button><button id="mvr" class="mv" aria-label="앞으로 걷기">앞으로 ▶</button><button id="mvm">⛏ 앞 캐기</button><button id="mvd" class="dn">⬇ 아래로 캐기</button><button id="mvp">🧱 놓기</button><span class="muted" id="orehint">화살표 키·버튼으로 움직이고, 지도를 누르면 그쪽으로 걸어가요</span></div><div class="wrap" id="sto" style="margin-top:8px"></div></div>
 </header>
 <main class="band">
  <div class="wrap">
@@ -394,12 +398,13 @@ const Q={
  next:['다음 주 계획 세우고 토요일 강의 고르기',30,'10분'],rest:['푹 쉬기 (못 한 것 보충해도 OK)',10,'']
 };
 // 퀘스트마다 캐는 광물
-const M={wool:['양털','#f4f1ea'],wood:['나무','#a0703c'],stone:['돌','#8a8a8a'],coal:['석탄','#2b2b2b'],iron:['철','#e2c4a8'],gold:['금','#ffcf3a'],book:['책','#8b3a3a'],apple:['사과','#e04848'],emer:['에메랄드','#3ddc6b'],dia:['다이아몬드','#4ee6d6']};
+const M={dirt:['흙','#8b5a2b'],wool:['양털','#f4f1ea'],wood:['나무','#a0703c'],stone:['돌','#8a8a8a'],coal:['석탄','#2b2b2b'],iron:['철','#e2c4a8'],gold:['금','#ffcf3a'],book:['책','#8b3a3a'],apple:['사과','#e04848'],emer:['에메랄드','#3ddc6b'],dia:['다이아몬드','#4ee6d6']};
 const MAT={eg:'gold',kg:'coal',bed:'wool',wash:'wool',dress:'wool',plan:'wood',check:'wood',next:'wood',rest:'wood',read:'book',talk:'book',w1:'coal',w2:'coal',w3:'coal',ns:'coal',non:'coal',p1:'iron',p2:'iron',p3:'iron',p4:'iron',ebs:'iron',en:'gold',chore:'stone',gum:'apple',tkd:'apple',tkd7:'apple',boss:'emer'};
 const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
 function mat(m,cls='mi'){
  const c=M[m][1];let s='';
  if(m==='wool')s=r(0,0,8,8,'#f4f1ea')+r(1,1,2,1,'#d9d4c8')+r(5,2,2,1,'#d9d4c8')+r(2,4,3,1,'#d9d4c8')+r(6,6,1,1,'#d9d4c8')+r(1,6,2,1,'#d9d4c8');
+ else if(m==='dirt')s=r(0,0,8,8,'#8b5a2b')+r(1,1,2,1,'#6b4422')+r(5,2,2,1,'#a0703c')+r(2,5,2,1,'#6b4422')+r(6,6,1,1,'#a0703c')+r(0,0,8,1,'#5fae3b');
  else if(m==='wood')s=r(0,0,8,8,'#6b4422')+r(1,1,6,6,'#c8a26a')+r(2,2,4,4,'#a0703c')+r(3,3,2,2,'#c8a26a');
  else if(m==='stone')s=r(0,0,8,8,'#8a8a8a')+r(1,1,2,1,'#6e6e6e')+r(5,2,2,1,'#a5a5a5')+r(2,5,2,1,'#6e6e6e')+r(6,6,1,1,'#6e6e6e');
  else if(m==='book')s=r(1,1,6,6,'#8b3a3a')+r(1,6,6,1,'#f0e6d0')+r(1,1,1,6,'#5e2424')+r(3,3,3,1,'#ffcf3a');
@@ -433,7 +438,9 @@ let CR={};try{CR=JSON.parse(localStorage.getItem('sj-craft')||'{}')||{}}catch(e)
 const crafted=n=>!!CR[wkKey(cur)+':'+n];
 let crBusy=false;
 function craft(i){
- const [n,need,ic]=RCP[i];if(crBusy||crafted(n))return;crBusy=true;
+ const [n,need,ic]=RCP[i];if(crBusy||crafted(n))return;
+ const wb0=weekBag(cur);if(!Object.keys(need).every(m=>(wb0[m]||0)+(STO[m]||0)>=need[m]))return;crBusy=true;
+ for(const m in need){const d=need[m]-(wb0[m]||0);if(d>0)STO[m]-=d}stoSave();
  const slots=[];for(const m in need)for(let j=0;j<need[m];j++)slots.push(m);
  const show=[];const ms=Object.keys(need);let k=0;while(show.length<Math.min(9,slots.length)){const m=ms[k%ms.length];if(show.filter(x=>x===m).length<need[m])show.push(m);k++}
  $('cmt').textContent=n+' 만들기';$('cmg').innerHTML=Array.from({length:9},()=>'<div></div>').join('');$('cmr').innerHTML='';$('cmr').classList.remove('done');$('cmx').textContent='재료를 올려요...';$('cmok').hidden=true;$('cm').classList.add('on');
@@ -507,7 +514,12 @@ const B=20,COLS=50,H=[5,5,6,6,6,5,5,4,4,5,6,7,7,6,6,5,5,5,6,6,7,7,7,6,5,5,4,4,5,
 // 땅 파기: 단어를 맞히면 캐릭터 앞 블록을 캘 수 있어요 (이 기기에 저장)
 let DIG={};try{DIG=JSON.parse(localStorage.getItem('sj-dig')||'{}')||{}}catch(e){}
 const H0=H.slice();
-H.forEach((v,i)=>{H[i]=Math.max(0,v-(DIG[i]||0))});
+let STO={};try{STO=JSON.parse(localStorage.getItem('sj-ore')||'{}')||{}}catch(e){}
+let PL={};try{PL=JSON.parse(localStorage.getItem('sj-place')||'{}')||{}}catch(e){}
+const stoSave=()=>{try{localStorage.setItem('sj-ore',JSON.stringify(STO));localStorage.setItem('sj-place',JSON.stringify(PL))}catch(e){}};
+const STK=['dirt','stone','coal','iron','gold','dia'],TEX={dirt:'td',stone:'ts',coal:'tc',iron:'ti',gold:'tgo',dia:'tdi'};
+let stoSel=null;
+H.forEach((v,i)=>{H[i]=Math.max(0,v-(DIG[i]||0))+((PL[i]||[]).length)});
 let digDir='down';const heroCol=()=>Math.max(0,Math.min(COLS-1,Math.floor((hp.x+12)/20)));
 const NODIG=[2,3,4,13,14,15,26,27,28,42,43,44,45,46,47,48,49];
 function rnd(i){const x=Math.sin(i*99.13)*43758.5;return x-Math.floor(x)}
@@ -541,7 +553,9 @@ function drawMap(lvl){
  else{s+=`<rect x="860" y="${dusk?110:30}" width="60" height="60" fill="${dusk?'#ffcf3a':'#fff6b0'}"/>`;s+='<g class="cl">';[[80,50,5],[420,30,7],[650,70,4]].forEach(([x,y,w])=>{s+=`<rect x="${x}" y="${y}" width="${w*B}" height="${B}" fill="#fff"/><rect x="${x+B}" y="${y-B}" width="${(w-2)*B}" height="${B}" fill="#fff"/>`});s+='</g>'}
  for(let c=0;c<COLS;c++){
   const top=300-H[c]*B,x=c*B;
-  for(let y=top;y<300;y+=B){
+  const pl=PL[c]||[];
+  for(let j=0;j<pl.length;j++){const y=top+j*B;s+=`<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="url(#${TEX[pl[pl.length-1-j]]||'ts'})" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`}
+  for(let y=top+pl.length*B;y<300;y+=B){
    const r=(y-(300-H0[c]*B))/B;let f;
    if(r===0)f='url(#tg)';else if(r<2)f='url(#td)';else{const v=rnd(c*31+r);f=v>.91?'url(#tdi)':v>.88?'url(#tgo)':v>.8?'url(#ti)':v>.7?'url(#tc)':'url(#ts)'}
    s+=`<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="${f}"/>`;
@@ -585,7 +599,7 @@ function render(){
  {const fx_=$('fixed'),all=fx_.querySelectorAll('li').length,dn=fx_.querySelectorAll('li.on').length,od=$('own').querySelectorAll('li.on').length;
   if(all&&dn===all&&!$('fixed').closest('.card').classList.contains('showdone'))fx_.insertAdjacentHTML('beforeend','<li class="alldone" style="display:block">오늘의 퀘스트를 모두 끝냈어요! ⛏</li>');
   const t=$('tgdone');t.hidden=!(dn+od);t.textContent=$('fixed').closest('.card').classList.contains('showdone')?'완료한 퀘스트 숨기기':`✓ 완료한 퀘스트 ${dn+od}개 보기`}
- drawMap(l);if(typeof dgRender==='function'&&$('dgkey'))try{dgRender()}catch(e){}pdRender();
+ drawMap(l);try{stoRender()}catch(e){}if(typeof dgRender==='function'&&$('dgkey'))try{dgRender()}catch(e){}pdRender();
  {const n=ores().length;$('orehint').textContent=n?`오늘 캘 블록 ${n}개! 블록 옆으로 가서 ⛏ 캐기 (블록을 눌러도 돼요)`:'⛏ 캐기를 누르면 단어 문제가 나와요. 맞히면 앞에 있는 땅을 캘 수 있어요!'}
  const d=parse(cur),[pt]=period(cur);
  $('dlabel').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
@@ -610,7 +624,7 @@ function render(){
  $('hot').innerHTML=Array.from({length:9},(_,i)=>{const m=ks[i];return `<div title="${m?M[m][0]:''}">${m?mat(m,'')+`<b>${bg[m]}</b>`:''}</div>`}).join('');
  // 제작대
  const wb=weekBag(cur);
- $('craft').innerHTML=RCP.map(([n,need,ic,d],ri)=>{const okk=Object.keys(need).every(m=>(wb[m]||0)>=need[m]),made=okk&&crafted(n);return `<li class="${made?'ok':''}"><svg viewBox="0 0 8 8" aria-hidden="true">${ITEM[ic]}</svg><span><b>${n}</b> ${made?'<span style="color:var(--gold)">완성!</span>':okk?`<button class="cbtn" data-cr="${ri}">🔨 만들기</button>`:''}<span class="tag">${d}</span><span class="ing">${Object.keys(need).map(m=>`<span class="${(wb[m]||0)>=need[m]?'full':''}">${mat(m)}${M[m][0]} ${Math.min(wb[m]||0,need[m])}/${need[m]}</span>`).join('')}</span></span></li>`}).join('');
+ $('craft').innerHTML=RCP.map(([n,need,ic,d],ri)=>{const hv=m=>(wb[m]||0)+(STO[m]||0),okk=Object.keys(need).every(m=>hv(m)>=need[m]),made=okk&&crafted(n);return `<li class="${made?'ok':''}"><svg viewBox="0 0 8 8" aria-hidden="true">${ITEM[ic]}</svg><span><b>${n}</b> ${made?'<span style="color:var(--gold)">완성!</span>':okk?`<button class="cbtn" data-cr="${ri}">🔨 만들기</button>`:''}<span class="tag">${d}</span><span class="ing">${Object.keys(need).map(m=>`<span class="${hv(m)>=need[m]?'full':''}">${mat(m)}${M[m][0]} ${Math.min(hv(m),need[m])}/${need[m]}</span>`).join('')}</span></span></li>`}).join('');
  // 도전과제
  const all=Object.values(S.days),fulls=Object.keys(S.days).filter(k=>{const q=quests(k,l);const dd=S.days[k];return q.length&&q.every(id=>dd.done&&dd.done[id])});
  const A=[['첫 블록 캐기',x>0],['첫 다이아몬드',all.some(d=>bag(d).dia)],['하트 가득 하루',fulls.length>0],['3일 하트 가득',fulls.length>=3],['책 10권',S.books>=10],['돌 곡괭이 획득',l>=3],['보물상자 열기',wx0()>=500],['다이아 곡괭이 획득',l>=6]];
@@ -731,17 +745,30 @@ function digFree(){ // 단어 광산에서 맞히면 캐릭터 옆 땅을 자동
  for(let k=0;k<COLS;k++)for(const c of [c0+k,c0-k])if(c>=0&&c<COLS&&!NODIG.includes(c)&&H[c]>0){digDo(c);return true}
  return false}
 function digDo(c){ // 블록 캐기 애니메이션 후 지형 낮추기
- const depth=DIG[c]||0,v=rnd(c*31+depth);
- const m=depth<2?['흙','#8b5a2b']:v>.91?['다이아몬드','#4ee6d6']:v>.88?['금','#ffcf3a']:v>.8?['철','#d8a07a']:v>.7?['석탄','#2b2b2b']:['돌','#8a8a8a'];
+ const depth=DIG[c]||0,v=rnd(c*31+depth),pl=PL[c]||[];
+ const mk=pl.length?pl[pl.length-1]:depth<2?'dirt':v>.91?'dia':v>.88?'gold':v>.8?'iron':v>.7?'coal':'stone',m=[M[mk][0]];
  hp.dir=c*20>=hp.x?1:-1;swinging=true;let n=0;const tl=$('tool');
  const sw=()=>{n++;tl&&tl.setAttribute('transform','rotate(80 23 30)');beep(140+n*30,.05);
   setTimeout(()=>{tl&&tl.setAttribute('transform','');if(n<3)setTimeout(sw,110);else{
-   swinging=false;H[c]--;DIG[c]=depth+1;try{localStorage.setItem('sj-dig',JSON.stringify(DIG))}catch(e){}
+   swinging=false;H[c]--;if(pl.length)pl.pop();else{DIG[c]=depth+1;try{localStorage.setItem('sj-dig',JSON.stringify(DIG))}catch(e){}}
+   STO[mk]=(STO[mk]||0)+1;stoSave();
    S.dug=(S.dug||0)+1;try{localStorage.setItem('sj-dugn',String(S.dug))}catch(e){}
-   beep(880,.06);setTimeout(()=>beep(1320,.1),70);render();$('say').textContent=m[0]+' 블록 획득! (지금까지 '+S.dug+'개)';saidAt=-2}},150)};
+   beep(880,.06);setTimeout(()=>beep(1320,.1),70);render();$('say').textContent=m[0]+' 블록 획득! 창고에 쏙';saidAt=-2}},150)};
  sw();
 }
 try{S.dug=+localStorage.getItem('sj-dugn')||0}catch(e){}
+function placeBlock(){ // 창고 블록을 캐릭터 앞에 놓기
+ if(swinging||!$('hero')||hp.x==null)return;
+ const k=stoSel&&STO[stoSel]>0?stoSel:STK.find(x=>STO[x]>0);
+ if(!k){$('say').textContent='창고가 비었어! 먼저 블록을 캐자';return}
+ const c=digTarget();
+ if(c<0||c>=COLS||NODIG.includes(c)){$('say').textContent='여기는 놓을 수 없어!';return}
+ if(H[c]>=H0[c]+3||H[c]>=11){$('say').textContent='더 높이는 못 쌓아!';return}
+ (PL[c]=PL[c]||[]).push(k);H[c]++;STO[k]--;stoSave();hp.dir=c*20>=hp.x?1:-1;beep(300,.06);setTimeout(()=>beep(220,.06),60);render();$('say').textContent=M[k][0]+' 블록 놓기!';saidAt=-2}
+function stoRender(){const e=$('sto');if(!e)return;const ks=STK.filter(k=>STO[k]>0);
+ if(stoSel&&!(STO[stoSel]>0))stoSel=null;
+ e.innerHTML='<b>⛏ 내 창고</b> '+(ks.length?ks.map(k=>`<button class="sto${stoSel===k?' on':''}" data-st="${k}" aria-label="${M[k][0]} ${STO[k]}개, 놓을 블록으로 고르기">${mat(k,'')}<span>${STO[k]}</span></button>`).join(''):'<span class="muted">아직 비었어요. 단어를 맞혀 블록을 캐면 여기에 모여요.</span>')+(ks.length?'<span class="muted">블록을 고르고 🧱 놓기를 누르면 앞에 쌓여요. 철·금·다이아는 제작대 재료로도 쓸 수 있어요.</span>':'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;stoSel=stoSel===b.dataset.st?null:b.dataset.st;stoRender()});
 $('dqc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!dg||dg.lock)return;dg.lock=true;const ok=b.dataset.da===dg.q.a;
  b.classList.add(ok?'ok':'no');if(!ok)$('dqc').querySelectorAll('button').forEach(x=>{if(x.dataset.da===dg.q.a)x.classList.add('ok')});
  if(ok){$('dqm').textContent='정답! 곡괭이를 휘둘러요 ⛏';beep(880,.08);setTimeout(()=>{$('dq').classList.remove('on');scrollTo({top:0,behavior:'smooth'});digDo(dg.c);dg=null},600)}
@@ -895,7 +922,7 @@ const hold=(id,d)=>{const b=$(id);let t0=0;const on=e=>{e.preventDefault();t0=Da
 hold('mvl',-1);hold('mvr',1);
 $('mvj').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 $('map').addEventListener('click',e=>{const r=$('map').getBoundingClientRect(),px=(e.clientX-r.left)/r.width*1000,og=e.target.closest('.ore');const o=og?ores().find(o=>o.k===og.dataset.k):ores().find(o=>px>=o.x-8&&px<=o.x+28);if(o){hp.mine=o.k;hp.to=o.x+(hp.x<o.x?-22:22)}else{hp.mine=null;hp.to=Math.max(0,Math.min(976,px-12))}kick()});
-$('mvm').addEventListener('click',()=>{digDir='front';mine()});$('mvd').addEventListener('click',()=>digAsk(true));
+$('mvm').addEventListener('click',()=>{digDir='front';mine()});$('mvd').addEventListener('click',()=>digAsk(true));$('mvp').addEventListener('click',placeBlock);
 document.addEventListener('keydown',e=>{
  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hp.go=e.key==='ArrowLeft'?-1:1;hp.to=null;kick()}
