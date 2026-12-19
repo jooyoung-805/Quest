@@ -106,6 +106,7 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .gl dt{font-family:Jua,sans-serif;font-size:18px;color:var(--gold);margin-top:8px}
 .gl dd{margin:0 0 4px}
 .snd{font-size:14px}
+#mvd{background:#4ee6d6;color:#1f1d1b;font-family:Jua,sans-serif}
 .pad .mv{font-family:Jua,sans-serif;font-size:18px;min-height:52px;padding:0 14px}
 #dq{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:20;padding:16px}#dq.on{display:grid}
 #dq>div{background:var(--card);border:4px solid var(--line);padding:16px;max-width:420px;width:100%;text-align:center}
@@ -182,7 +183,7 @@ body{zoom:var(--z,1)}
   <p class="sub">퀘스트를 깨서 경험치를 모으고, 곡괭이를 업그레이드해서 3학년 성까지 가 보자!</p>
  </div>
  <div id="mapbox"><svg id="map" viewBox="0 0 1000 300" role="img" aria-label="블록 지형 모험 지도. 화살표 키나 아래 버튼으로 보물1을 움직여요"></svg></div>
- <div class="pad band"><div class="wrap"><button id="mvl" class="mv" aria-label="뒤로 걷기">◀ 뒤로</button><button id="mvj" class="mv">점프</button><button id="mvr" class="mv" aria-label="앞으로 걷기">앞으로 ▶</button><button id="mvm">⛏ 캐기</button><span class="muted" id="orehint">화살표 키·버튼으로 움직이고, 지도를 누르면 그쪽으로 걸어가요</span></div></div>
+ <div class="pad band"><div class="wrap"><button id="mvl" class="mv" aria-label="뒤로 걷기">◀ 뒤로</button><button id="mvj" class="mv">점프</button><button id="mvr" class="mv" aria-label="앞으로 걷기">앞으로 ▶</button><button id="mvm">⛏ 앞 캐기</button><button id="mvd" class="dn">⬇ 아래로 캐기</button><span class="muted" id="orehint">화살표 키·버튼으로 움직이고, 지도를 누르면 그쪽으로 걸어가요</span></div></div>
 </header>
 <main class="band">
  <div class="wrap">
@@ -454,7 +455,9 @@ const wx0=()=>Math.max(0,...Object.keys(S.days).map(weekXP));
 const B=20,COLS=50,H=[5,5,6,6,6,5,5,4,4,5,6,7,7,6,6,5,5,5,6,6,7,7,7,6,5,5,4,4,5,5,6,6,7,8,8,7,6,6,5,5,6,6,6,6,6,6,6,6,6,6];
 // 땅 파기: 단어를 맞히면 캐릭터 앞 블록을 캘 수 있어요 (이 기기에 저장)
 let DIG={};try{DIG=JSON.parse(localStorage.getItem('sj-dig')||'{}')||{}}catch(e){}
-H.forEach((v,i)=>{H[i]=Math.max(2,v-(DIG[i]||0))});
+const H0=H.slice();
+H.forEach((v,i)=>{H[i]=Math.max(0,v-(DIG[i]||0))});
+let digDir='down';const heroCol=()=>Math.max(0,Math.min(COLS-1,Math.floor((hp.x+12)/20)));
 const NODIG=[2,3,4,13,14,15,26,27,28,42,43,44,45,46,47,48,49];
 function rnd(i){const x=Math.sin(i*99.13)*43758.5;return x-Math.floor(x)}
 // 블록 질감 (4px 픽셀 무늬)
@@ -488,8 +491,8 @@ function drawMap(lvl){
  for(let c=0;c<COLS;c++){
   const top=300-H[c]*B,x=c*B;
   for(let y=top;y<300;y+=B){
-   const r=(y-top)/B;let f;
-   if(r===0)f='url(#tg)';else if(r<3)f='url(#td)';else{const v=rnd(c*31+r);f=v>.94?'url(#tdi)':v>.88?'url(#tgo)':v>.8?'url(#ti)':v>.7?'url(#tc)':'url(#ts)'}
+   const r=(y-(300-H0[c]*B))/B;let f;
+   if(r===0)f='url(#tg)';else if(r<2)f='url(#td)';else{const v=rnd(c*31+r);f=v>.91?'url(#tdi)':v>.88?'url(#tgo)':v>.8?'url(#ti)':v>.7?'url(#tc)':'url(#ts)'}
    s+=`<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="${f}"/>`;
    if(r>=1)s+=`<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="#000" opacity="${Math.min(.45,r*.06)}"/>`;
    if(r>=3)s+=`<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1"/>`;
@@ -586,22 +589,22 @@ function persist(k){
 let pk=null;
 let dg=null;
 function digTarget(){const c=Math.max(0,Math.min(COLS-1,Math.floor((hp.x+12)/20)))+(hp.dir<0?-1:1);return c}
-function digAsk(){
- if(swinging||!$('hero'))return;const c=digTarget();
+function digAsk(dn){
+ if(swinging||!$('hero'))return;digDir=dn?'down':'front';const c=dn?heroCol():digTarget();
  if(c<0||c>=COLS||NODIG.includes(c)){$('say').textContent='여기는 캘 수 없어! 다른 곳으로 가 보자';return}
- if(H[c]<=2){$('say').textContent='너무 깊어! 더는 못 파';return}
+ if(H[c]<=0){$('say').textContent='맨 밑바닥이야! 더는 못 파';return}
  const e=Math.random()<.5;let q;
  if(e){const w=EW[Math.floor(Math.random()*EW.length)];q={h:`<div class="em">${w[0]}</div><div class="ko">${esc(w[1])}</div>`,o:shuf([w[2],...shuf(EW.filter(x=>x!==w)).slice(0,3).map(x=>x[2])]),a:w[2]}}
  else{const w=KW[Math.floor(Math.random()*KW.length)];q={h:`<div class="ko">${esc(w[2])}</div>`,o:shuf([w[0],w[1]]),a:w[0]==='뵈요'?'봬요':w[0]}}
  dg={c,q,lock:false};$('dqq').innerHTML=q.h;$('dqc').innerHTML=q.o.map(o=>`<button data-da="${esc(o)}">${esc(o)}</button>`).join('');$('dqm').textContent=e?'알맞은 영어 단어는?':'괄호에 맞는 말은?';$('dq').classList.add('on');
 }
 function digFree(){ // 단어 광산에서 맞히면 캐릭터 옆 땅을 자동으로 캐요
- if(swinging||!$('hero')||hp.x==null)return false;const c0=digTarget();
- for(let k=0;k<COLS;k++)for(const c of [c0+k,c0-k])if(c>=0&&c<COLS&&!NODIG.includes(c)&&H[c]>2){digDo(c);return true}
+ if(swinging||!$('hero')||hp.x==null)return false;const c0=digDir==='down'?heroCol():digTarget();
+ for(let k=0;k<COLS;k++)for(const c of [c0+k,c0-k])if(c>=0&&c<COLS&&!NODIG.includes(c)&&H[c]>0){digDo(c);return true}
  return false}
 function digDo(c){ // 블록 캐기 애니메이션 후 지형 낮추기
- const depth=DIG[c]||0,v=rnd(c*31+3+depth);
- const m=depth<3?['흙','#8b5a2b']:v>.94?['다이아몬드','#4ee6d6']:v>.88?['금','#ffcf3a']:v>.8?['철','#d8a07a']:v>.7?['석탄','#2b2b2b']:['돌','#8a8a8a'];
+ const depth=DIG[c]||0,v=rnd(c*31+depth);
+ const m=depth<2?['흙','#8b5a2b']:v>.91?['다이아몬드','#4ee6d6']:v>.88?['금','#ffcf3a']:v>.8?['철','#d8a07a']:v>.7?['석탄','#2b2b2b']:['돌','#8a8a8a'];
  hp.dir=c*20>=hp.x?1:-1;swinging=true;let n=0;const tl=$('tool');
  const sw=()=>{n++;tl&&tl.setAttribute('transform','rotate(80 23 30)');beep(140+n*30,.05);
   setTimeout(()=>{tl&&tl.setAttribute('transform','');if(n<3)setTimeout(sw,110);else{
@@ -764,7 +767,7 @@ const hold=(id,d)=>{const b=$(id);let t0=0;const on=e=>{e.preventDefault();t0=Da
 hold('mvl',-1);hold('mvr',1);
 $('mvj').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 $('map').addEventListener('click',e=>{const r=$('map').getBoundingClientRect(),px=(e.clientX-r.left)/r.width*1000,og=e.target.closest('.ore');const o=og?ores().find(o=>o.k===og.dataset.k):ores().find(o=>px>=o.x-8&&px<=o.x+28);if(o){hp.mine=o.k;hp.to=o.x+(hp.x<o.x?-22:22)}else{hp.mine=null;hp.to=Math.max(0,Math.min(976,px-12))}kick()});
-$('mvm').addEventListener('click',mine);
+$('mvm').addEventListener('click',()=>{digDir='front';mine()});$('mvd').addEventListener('click',()=>digAsk(true));
 document.addEventListener('keydown',e=>{
  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();hp.go=e.key==='ArrowLeft'?-1:1;hp.to=null;kick()}
