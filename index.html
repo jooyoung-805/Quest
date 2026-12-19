@@ -93,6 +93,8 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .craft{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
 .craft li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;background:var(--card2);border:3px solid var(--line);padding:6px}
 .craft li.ok{background:var(--done)}
+.dgb{font-size:13px;margin-left:4px;color:#fff}
+.dgeq{display:grid;gap:4px;margin:6px 0;font-size:14px}.dgeq .gq{display:flex;gap:6px;align-items:center;opacity:.5}.dgeq .gq.on{opacity:1}.dgeq svg{width:22px;height:22px;flex:none;shape-rendering:crispEdges}
 .myit{margin-top:10px;padding:8px;border:3px solid var(--line);background:var(--card2);display:flex;flex-wrap:wrap;gap:6px;align-items:center}.myit .muted{flex-basis:100%;font-size:13px}
 .myit .it{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:#fff6d6;border:2px solid var(--line)}.myit svg{width:22px;height:22px;shape-rendering:crispEdges}
 .craft li:not(.ok)>svg{opacity:.4;filter:grayscale(1)}
@@ -139,6 +141,7 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 #mvp{background:#c8a26a;color:#1f1d1b;font-family:Jua,sans-serif}
 #sto{color:#f4efe6;font-family:Jua,sans-serif}#sto .muted{font-family:inherit;font-size:13px;flex-basis:100%}
 .sto{display:inline-flex;align-items:center;gap:4px;min-width:0!important;padding:4px 8px;background:#5a4632;border:3px solid #1f1d1b;color:#fff;font-family:Jua,sans-serif;font-size:16px}
+.pkn{font-size:14px;color:#ffcf3a}.pkb{font-size:14px!important;background:#2f80ed!important}.pkb:disabled{opacity:.5}
 .sto svg{width:22px;height:22px;shape-rendering:crispEdges}.sto.on{background:#ffcf3a;color:#1f1d1b}
 #mvd{background:#4ee6d6;color:#1f1d1b;font-family:Jua,sans-serif}
 .pad .mv{font-family:Jua,sans-serif;font-size:18px;min-height:52px;padding:0 14px}
@@ -300,6 +303,7 @@ body{zoom:var(--z,1)}
    <h2>수학 던전</h2>
    <p class="muted">경험치 100점마다 던전 열쇠 1개가 생겨요. 열쇠로 던전에 들어가서 몬스터 10마리를 쓰러뜨리면 보물을 얻고 다음 단계가 열려요.</p>
    <div class="dgkey" id="dgkey"></div>
+   <div class="dgeq" id="dgeq"></div>
    <div class="tix"><span id="tixn"></span><button id="tixu">30분 쉬기 (휴식권 3장)</button></div>
    <div class="muted" id="tixm">새 단계를 <b>처음</b> 깨면 현실에서 쓰는 <b>10분 자유 휴식권</b>을 받아요 (1~3단계 1장, 4~6단계 2장, 7~9단계 3장). 다음 단계 열쇠도 1개 생겨요. 3장을 모아야 한 번에 30분으로 쓸 수 있어요.</div>
    <div class="brow"><button id="dgs1" class="on">스테이지 1: 덧셈·뺄셈</button><button id="dgs2">스테이지 2: 곱셈</button></div>
@@ -525,6 +529,19 @@ let PL={};try{PL=JSON.parse(localStorage.getItem('sj-place')||'{}')||{}}catch(e)
 const stoSave=()=>{try{localStorage.setItem('sj-ore',JSON.stringify(STO));localStorage.setItem('sj-place',JSON.stringify(PL))}catch(e){}};
 const STK=['dirt','stone','coal','iron','gold','dia','wool','egg'],TEX={dirt:'td',stone:'ts',coal:'tc',iron:'ti',gold:'tgo',dia:'tdi'};
 let stoSel=null;
+// 곡괭이 단계: 0 나무, 1 돌, 2 철, 3 다이아. 창고 광물로 만들거나 경험치 레벨로 받아요
+let PK=0;try{PK=+localStorage.getItem('sj-pick')||0}catch(e){}
+const PKN=['나무','돌','철','다이아'],PKC=['#b8894f','#9a9a9a','#e6e6e6','#4ee6d6'],PKR=[null,{stone:3},{iron:3},{dia:3}];
+const lvTier=()=>{const l=level(total());return l>=6?3:l>=4?2:l>=3?1:0};
+const tier=()=>Math.max(PK,lvTier());
+const NEED={iron:1,gold:2,dia:2};
+function blockAt(c){const depth=DIG[c]||0,v=rnd(c*31+depth),pl=PL[c]||[];return pl.length?null:depth<2?'dirt':v>.91?'dia':v>.88?'gold':v>.8?'iron':v>.7?'coal':'stone'}
+const canDig=c=>{const b=blockAt(c);return !b||(NEED[b]||0)<=tier()};
+function pickCraft(){const t=tier();if(t>=3)return;const nx=t+1,need=PKR[nx];
+ if(!Object.keys(need).every(m=>(STO[m]||0)>=need[m])){$('say')&&($('say').textContent=`${PKN[nx]} 곡괭이는 ${oreTxt2(need)}가 필요해!`);return}
+ for(const m in need)STO[m]-=need[m];PK=nx;try{localStorage.setItem('sj-pick',String(PK))}catch(e){}stoSave();
+ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));toast(`${PKN[nx]} 곡괭이 완성! ⛏`);render();$('say')&&($('say').textContent=`${PKN[nx]} 곡괭이 획득!`)}
+const oreTxt2=o=>Object.keys(o).map(k=>M[k][0]+' '+o[k]+'개').join(', ');
 H.forEach((v,i)=>{H[i]=Math.max(0,v-(DIG[i]||0))+((PL[i]||[]).length)});
 let digDir='down';const heroCol=()=>Math.max(0,Math.min(COLS-1,Math.floor((hp.x+12)/20)));
 const NODIG=[2,3,4,13,14,15,26,27,28,42,43,44,45,46,47,48,49];
@@ -625,7 +642,7 @@ function drawMap(lvl){
  }
  if(hp.x==null)hp.x=x;saidAt=-1;
  aniOn=!night;if(!night)s+=aniSvg();
- const pc=LV[lvl-1][2];
+ const pc=PK>=lvTier()?PKC[PK]:LV[lvl-1][2];
  s+=ores().map(o=>{const oy=gy(o.x)-20;return `<g class="ore" data-k="${o.k}" transform="translate(${o.x} ${oy})"><rect width="20" height="20" fill="url(#ts)" stroke="#1f1d1b" stroke-width="1"/>${mat(o.m,'').replace('<svg ','<svg x="2" y="2" width="16" height="16" ')}<g class="crk" fill="#111" opacity="0"><rect x="9" y="2" width="2" height="6"/><rect x="7" y="8" width="2" height="4"/><rect x="11" y="10" width="4" height="2"/><rect x="3" y="12" width="4" height="2"/><rect x="14" y="14" width="2" height="4"/><rect x="2" y="4" width="3" height="2"/></g><text class="oar" x="10" y="-6" text-anchor="middle" font-size="14" fill="#ffcf3a">▼</text></g>`}).join('');
  s+=`<g id="hero" transform="translate(${hp.x} ${gy(hp.x)-64})"><rect x="0" y="62" width="24" height="3" fill="#000" opacity=".25"/><g id="herob"><rect x="4" y="0" width="16" height="16" fill="#f2c79a"/><rect x="4" y="0" width="16" height="5" fill="#3a2a1a"/><rect x="7" y="8" width="3" height="3" fill="#1f1d1b"/><rect x="14" y="8" width="3" height="3" fill="#1f1d1b"/><rect x="4" y="16" width="16" height="22" fill="#2f80ed"/><rect x="4" y="16" width="16" height="4" fill="#5a9cf5"/><rect x="16" y="16" width="4" height="22" fill="#2468c4"/><rect x="4" y="34" width="16" height="4" fill="#3a2a1a"/><g id="ar1"><rect x="0" y="16" width="4" height="18" fill="#e0b080"/><rect x="0" y="16" width="4" height="6" fill="#2f80ed"/></g><g id="ar2"><rect x="20" y="16" width="4" height="18" fill="#f2c79a"/><rect x="20" y="16" width="4" height="6" fill="#2468c4"/></g><rect x="4" y="5" width="2" height="4" fill="#3a2a1a"/><rect x="18" y="5" width="2" height="4" fill="#3a2a1a"/><rect x="10" y="12" width="4" height="1" fill="#b07a5a"/><rect id="lg1" x="4" y="38" width="7" height="26" fill="#3b4a8a"/><rect id="lg2" x="13" y="38" width="7" height="26" fill="#2e3a70"/><g transform="translate(5 12)"><g id="tool"><rect x="22" y="12" width="3" height="20" fill="#6b4422"/><rect x="16" y="8" width="16" height="4" fill="${pc}"/><rect x="14" y="12" width="4" height="3" fill="${pc}"/><rect x="30" y="12" width="4" height="3" fill="${pc}"/></g></g></g><text x="12" y="-8" text-anchor="middle" font-size="14" fill="${night?'#fff':'#1f1d1b'}" font-family="Jua">보물1</text><text id="say" x="12" y="-30" text-anchor="middle" font-size="15" fill="#1f1d1b" font-family="Jua"></text></g>`;
  $('map').innerHTML=s;follow();if(aniOn&&!aniT)aniT=setTimeout(aniTick,110);
@@ -669,7 +686,7 @@ function render(){
  $('myit').innerHTML='<b>🎒 내가 만든 아이템</b> '+(Object.keys(cnt).length?RCP.filter(x=>cnt[x[0]]).map(([n,,ic])=>`<span class="it"><svg viewBox="0 0 8 8" aria-hidden="true">${ITEM[ic]}</svg>${n}${cnt[n]>1?' ×'+cnt[n]:''}</span>`).join(''):'<span class="muted">아직 없어요. 재료를 모아 만들어 봐요!</span>')+'<div class="muted">만든 아이템은 계속 남아요. 제작대 목록은 매주 월요일에 새로 시작해서 또 만들 수 있어요.</div>';
  // 도전과제
  const all=Object.values(S.days),fulls=Object.keys(S.days).filter(k=>{const q=quests(k,l);const dd=S.days[k];return q.length&&q.every(id=>dd.done&&dd.done[id])});
- const A=[['첫 블록 캐기',x>0],['첫 다이아몬드',all.some(d=>bag(d).dia)],['하트 가득 하루',fulls.length>0],['3일 하트 가득',fulls.length>=3],['책 10권',S.books>=10],['돌 곡괭이 획득',l>=3],['보물상자 열기',wx0()>=500],['다이아 곡괭이 획득',l>=6]];
+ const A=[['첫 블록 캐기',x>0],['첫 다이아몬드',all.some(d=>bag(d).dia)],['하트 가득 하루',fulls.length>0],['3일 하트 가득',fulls.length>=3],['책 10권',S.books>=10],['돌 곡괭이 획득',tier()>=1],['보물상자 열기',wx0()>=500],['다이아 곡괭이 획득',tier()>=3]];
  $('ach').innerHTML=A.map(([t,g])=>`<span class="${g?'got':''}">${g?'★ ':''}${t}</span>`).join('');
  const wx=weekXP(cur);
  $('weekxp').textContent=`이번 주 경험치 ${wx}점`;
@@ -716,6 +733,9 @@ const dgKeys=()=>Math.max(0,1+Math.floor(total()/100)+(DG.bonus||0)-DG.used);
 const dgTier=lv=>lv<=3?1:lv<=6?2:3;
 const dgOre=lv=>lv===9?{dia:1,gold:1}:{1:{coal:2},2:{iron:2},3:{gold:2}}[dgTier(lv)];
 const oreTxt=o=>Object.keys(o).map(k=>M[k][0]+' '+o[k]+'개').join(', ');
+const owns=n=>Object.keys(CR).some(k=>CR[k]&&k.endsWith(':'+n));
+const GEAR=[['다이아 갑옷','armor','하트 +2개 (7개로 시작)'],['철 검','sword','틀려도 3번까지 검으로 막아요 (하트 그대로)'],['황금 사과','gapple','하트가 다 떨어지면 1번 부활 (하트 3개)']];
+function gearRender(){const e=$('dgeq');if(!e)return;e.innerHTML='<b>⚔️ 내 장비</b>'+GEAR.map(([n,ic,d])=>`<span class="gq${owns(n)?' on':''}"><svg viewBox="0 0 8 8" aria-hidden="true">${ITEM[ic]}</svg><span><b>${n}</b> ${owns(n)?d:'제작대에서 만들면: '+d}</span></span>`).join('')}
 const dgRwTxt=(st,lv)=>DG.clr[st+'-'+lv]?`다시 깨면: ⛏ ${oreTxt(dgOre(lv))} (휴식권은 처음 깰 때만)`:`처음 깨면: 🎫 휴식권 ${dgTier(lv)}장 + 🔑 다음 단계 열쇠 + 보물`;
 let dgStage=1,run=null;
 function zsvg(st,lv){const skin=st===2?['#7fd34a','#5aa832','#a0703c','#ffcf3a','#c58cff','#e04848','#4ee6d6','#8a8a8a','#ff8a4a'][lv-1]:['#5aa832','#5aa832','#e6e6e6','#e6e6e6','#3a3633','#3a3633','#7d4aa8','#6a8a4a','#8b2a2a'][lv-1],shirt=st===2?'#2b2b2b':['#2f80ed','#2f80ed','#8a8a8a','#8a8a8a','#5b2b3a','#5b2b3a','#3a2a5a','#1f3d0f','#ffcf3a'][lv-1];
@@ -723,6 +743,7 @@ function zsvg(st,lv){const skin=st===2?['#7fd34a','#5aa832','#a0703c','#ffcf3a',
  return `<svg viewBox="0 0 12 16" aria-hidden="true">${r(3,0,6,6,skin)}${r(4,2,1,1,eye)}${r(7,2,1,1,eye)}${r(4,4,4,1,'#1f1d1b')}${r(3,6,6,5,shirt)}${r(0,6,3,2,skin)}${r(9,6,3,2,skin)}${r(3,11,2,5,'#3b4a8a')}${r(7,11,2,5,'#3b4a8a')}${lv>=9?r(3,-1,6,1,'#ffcf3a')+r(3,0,1,1,'#ffcf3a')+r(8,0,1,1,'#ffcf3a'):''}</svg>`}
 function dgRender(){
  $('tixn').textContent=`🎫 10분 자유 휴식권 ${DG.tix}장`;$('tixu').disabled=DG.tix<3;
+ try{gearRender()}catch(e){}
  const k=dgKeys();$('dgkey').textContent=`🔑 던전 열쇠 ${k}개`+(k?'':' · 경험치 100점마다, 새 단계를 처음 깰 때마다 1개 생겨요');
  $('dgs1').classList.toggle('on',dgStage===1);$('dgs2').classList.toggle('on',dgStage===2);
  $('dglv').innerHTML=DGL[dgStage].map((L,i)=>{const id=dgStage+'-'+(i+1),open=i===0||DG.clr[dgStage+'-'+i],c=DG.clr[id];return `<button data-dl="${i+1}" class="${c?'clr':''}" ${open?'':'disabled'}>${c?'★ ':open?'':'🔒 '}${L[0]}<small>${L[1]}</small></button>`}).join('');
@@ -731,10 +752,10 @@ function dgRender(){
 }
 function dgStart(lv){
  if(dgKeys()<1){$('dginfo').textContent='열쇠가 없어요. 퀘스트를 해서 경험치 100점을 모으면 열쇠가 생겨요!';return}
- DG.used++;dgSave();run={st:dgStage,lv,kill:0,hp:5,cur:null,inp:'',miss:0,lock:false};
+ DG.used++;dgSave();const mx=owns('다이아 갑옷')?7:5;run={st:dgStage,lv,kill:0,hp:mx,max:mx,blk:owns('철 검')?3:0,rev:owns('황금 사과')?1:0,cur:null,inp:'',miss:0,lock:false};
  $('dgn').classList.add('on');document.body.style.overflow='hidden';dgNext();dgPad();dgRender();beep(220,.1);setTimeout(()=>beep(330,.1),120);
 }
-function dgHP(){$('dghp').innerHTML=Array.from({length:5},(_,i)=>HEART(i<run.hp)).join('')}
+function dgHP(){$('dghp').innerHTML=Array.from({length:run.max||5},(_,i)=>HEART(i<run.hp)).join('')+(run.blk?`<small class="dgb">🗡${run.blk}</small>`:'')+(run.rev?'<small class="dgb">🍎</small>':'')}
 function dgNext(){const L=DGL[run.st][run.lv-1];run.cur=L[3]();run.inp='';run.miss=0;run.lock=false;
  $('dgt').textContent=`${run.st===1?'스테이지 1':'스테이지 2'} · ${L[0]}`;dgHP();
  $('dgkill').style.width=run.kill*10+'%';$('dgcnt').textContent=`쓰러뜨린 몬스터 ${run.kill} / 10`;
@@ -752,7 +773,8 @@ function dgCheck(){const m=$('dgmon'),v=+run.inp;run.lock=true;
  if(v===run.cur.a){beep(660,.06);setTimeout(()=>beep(990,.1),70);dgFx('⚔ 명중!','#ffcf3a');m.className='hit';
   setTimeout(()=>{m.className='die';run.kill++;$('dgkill').style.width=run.kill*10+'%';$('dgcnt').textContent=`쓰러뜨린 몬스터 ${run.kill} / 10`;$('dgm').textContent='몬스터가 쓰러졌어요!'},250);
   setTimeout(()=>{if(run.kill>=10)dgWin();else dgNext()},1000)}
- else{run.miss++;run.hp--;beep(150,.2);dgFx('아야!','#e04848');m.className='';void m.offsetWidth;m.className='atk';dgHP();
+ else{run.miss++;if(run.blk>0){run.blk--;beep(300,.08);setTimeout(()=>beep(200,.1),80);dgFx('🗡 막았다!','#4ee6d6')}else{run.hp--;beep(150,.2);dgFx('아야!','#e04848')}m.className='';void m.offsetWidth;m.className='atk';dgHP();
+  if(run.hp<=0&&run.rev>0){run.rev--;run.hp=3;dgHP();setTimeout(()=>{dgFx('🍎 부활!','#ffcf3a');[523,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*90))},400)}
   if(run.hp<=0){setTimeout(dgLose,700);return}
   $('dgm').textContent=(run.miss>=2?`정답은 ${run.cur.a}이었어요. 다음 몬스터로!`:(run.cur.h?'힌트: '+run.cur.h:'다시 한 번 계산해 봐요!'));
   run.inp='';$('dga').textContent=' ';
@@ -786,6 +808,7 @@ function digAsk(dn){
  if(swinging||!$('hero'))return;digDir=dn?'down':'front';const c=dn?heroCol():digTarget();
  if(c<0||c>=COLS||NODIG.includes(c)){$('say').textContent='여기는 캘 수 없어! 다른 곳으로 가 보자';return}
  if(H[c]<=0){$('say').textContent='맨 밑바닥이야! 더는 못 파';return}
+ if(!canDig(c)){const b=blockAt(c);$('say').textContent=`${M[b][0]}${(M[b][0].charCodeAt(M[b][0].length-1)-0xAC00)%28?'은':'는'} ${PKN[NEED[b]]} 곡괭이가 있어야 캘 수 있어!`;return}
  const e=Math.random()<.5;let q;
  if(e){const w=EW[Math.floor(Math.random()*EW.length)];q={h:`<div class="em">${w[0]}</div><div class="ko">${esc(w[1])}</div>`,o:shuf([w[2],...shuf(EW.filter(x=>x!==w)).slice(0,3).map(x=>x[2])]),a:w[2]}}
  else{const w=KW[Math.floor(Math.random()*KW.length)];q={h:`<div class="ko">${esc(w[2])}</div>`,o:shuf([w[0],w[1]]),a:w[0]==='뵈요'?'봬요':w[0]}}
@@ -800,7 +823,7 @@ function quizThen(cb,title){ // 단어를 맞히면 cb 실행 (양털 깎기, �
 }
 function digFree(){ // 단어 광산에서 맞히면 캐릭터 옆 땅을 자동으로 캐요
  if(swinging||!$('hero')||hp.x==null)return false;const c0=digDir==='down'?heroCol():digTarget();
- for(let k=0;k<COLS;k++)for(const c of [c0+k,c0-k])if(c>=0&&c<COLS&&!NODIG.includes(c)&&H[c]>0){digDo(c);return true}
+ for(let k=0;k<COLS;k++)for(const c of [c0+k,c0-k])if(c>=0&&c<COLS&&!NODIG.includes(c)&&H[c]>0&&canDig(c)){digDo(c);return true}
  return false}
 function digDo(c){ // 블록 캐기 애니메이션 후 지형 낮추기
  const depth=DIG[c]||0,v=rnd(c*31+depth),pl=PL[c]||[];
@@ -823,9 +846,12 @@ function placeBlock(){ // 창고 블록을 캐릭터 앞에 놓기
  if(c<0||c>=COLS||NODIG.includes(c)){$('say').textContent='여기는 놓을 수 없어!';return}
  if(H[c]>=H0[c]+3||H[c]>=11){$('say').textContent='더 높이는 못 쌓아!';return}
  (PL[c]=PL[c]||[]).push(k);H[c]++;STO[k]--;stoSave();hp.dir=c*20>=hp.x?1:-1;beep(300,.06);setTimeout(()=>beep(220,.06),60);render();$('say').textContent=M[k][0]+' 블록 놓기!';saidAt=-2}
+function pkBtn(){const t=tier();if(t>=3)return '<span class="pkn">⛏ 다이아 곡괭이 (최고!)</span>';const nx=t+1,need=PKR[nx],ok=Object.keys(need).every(m=>(STO[m]||0)>=need[m]);
+ return `<span class="pkn">⛏ 지금: ${PKN[t]} 곡괭이</span><button id="pkb" class="sto pkb"${ok?'':' disabled'}>🔨 ${PKN[nx]} 곡괭이 만들기 (${oreTxt2(need)})</button>`}
+document.addEventListener('click',e=>{if(e.target.closest('#pkb'))pickCraft()});
 function stoRender(){const e=$('sto');if(!e)return;const ks=STK.filter(k=>STO[k]>0);
  if(stoSel&&!(STO[stoSel]>0))stoSel=null;
- e.innerHTML='<b>⛏ 내 창고</b> '+(ks.length?ks.map(k=>`<button class="sto${stoSel===k?' on':''}" data-st="${k}" aria-label="${M[k][0]} ${STO[k]}개, 놓을 블록으로 고르기">${mat(k,'')}<span>${STO[k]}</span></button>`).join(''):'<span class="muted">아직 비었어요. 단어를 맞혀 블록을 캐면 여기에 모여요.</span>')+(ks.length?'<span class="muted">블록을 고르고 🧱 놓기를 누르면 앞에 쌓여요. 철·금·다이아·양털·달걀은 제작대 재료로도 써요.</span>':'')}
+ e.innerHTML='<b>⛏ 내 창고</b> '+(ks.length?ks.map(k=>`<button class="sto${stoSel===k?' on':''}" data-st="${k}" aria-label="${M[k][0]} ${STO[k]}개, 놓을 블록으로 고르기">${mat(k,'')}<span>${STO[k]}</span></button>`).join(''):'<span class="muted">아직 비었어요. 단어를 맞혀 블록을 캐면 여기에 모여요.</span>')+pkBtn()+(ks.length?'<span class="muted">블록을 고르고 🧱 놓기를 누르면 앞에 쌓여요. 철·금·다이아·양털·달걀은 제작대 재료로도 써요.</span>':'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;stoSel=stoSel===b.dataset.st?null:b.dataset.st;stoRender()});
 $('dqc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!dg||dg.lock)return;dg.lock=true;const ok=b.dataset.da===dg.q.a;
  b.classList.add(ok?'ok':'no');if(!ok)$('dqc').querySelectorAll('button').forEach(x=>{if(x.dataset.da===dg.q.a)x.classList.add('ok')});
