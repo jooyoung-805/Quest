@@ -141,6 +141,8 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 #mvp{background:#c8a26a;color:#1f1d1b;font-family:Jua,sans-serif}
 #sto{color:#f4efe6;font-family:Jua,sans-serif}#sto .muted{font-family:inherit;font-size:13px;flex-basis:100%}
 .sto{display:inline-flex;align-items:center;gap:4px;min-width:0!important;padding:4px 8px;background:#5a4632;border:3px solid #1f1d1b;color:#fff;font-family:Jua,sans-serif;font-size:16px}
+.hold{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#f4efe6;font-family:Jua,sans-serif}.hold .sto span{font-size:13px}
+.myit button.it{font:inherit;cursor:pointer}.myit button.it.on{background:#ffcf3a}
 .pkn{font-size:14px;color:#ffcf3a}.pkb{font-size:14px!important;background:#2f80ed!important}.pkb:disabled{opacity:.5}
 .sto svg{width:22px;height:22px;shape-rendering:crispEdges}.sto.on{background:#ffcf3a;color:#1f1d1b}
 #mvd{background:#4ee6d6;color:#1f1d1b;font-family:Jua,sans-serif}
@@ -221,7 +223,7 @@ body{zoom:var(--z,1)}
   <p class="sub">퀘스트를 깨서 경험치를 모으고, 곡괭이를 업그레이드해서 3학년 성까지 가 보자!</p>
  </div>
  <div id="mapbox"><svg id="map" viewBox="0 0 1000 300" role="img" aria-label="블록 지형 모험 지도. 화살표 키나 아래 버튼으로 보물1을 움직여요"></svg></div>
- <div class="pad band"><div class="wrap"><button id="mvl" class="mv" aria-label="뒤로 걷기">◀ 뒤로</button><button id="mvj" class="mv">점프</button><button id="mvr" class="mv" aria-label="앞으로 걷기">앞으로 ▶</button><button id="mvm">⛏ 앞 캐기</button><button id="mvd" class="dn">⬇ 아래로 캐기</button><button id="mvp">🧱 놓기</button><span class="muted" id="orehint">화살표 키·버튼으로 움직이고, 지도를 누르면 그쪽으로 걸어가요</span></div><div class="wrap" id="sto" style="margin-top:8px"></div></div>
+ <div class="pad band"><div class="wrap"><button id="mvl" class="mv" aria-label="뒤로 걷기">◀ 뒤로</button><button id="mvj" class="mv">점프</button><button id="mvr" class="mv" aria-label="앞으로 걷기">앞으로 ▶</button><button id="mvm">⛏ 앞 캐기</button><button id="mvd" class="dn">⬇ 아래로 캐기</button><button id="mvp">🧱 놓기</button><span class="muted" id="orehint">화살표 키·버튼으로 움직이고, 지도를 누르면 그쪽으로 걸어가요</span></div><div class="wrap" id="sto" style="margin-top:8px"></div><div class="wrap" id="holdbox" style="margin-top:8px"></div></div>
 </header>
 <main class="band">
  <div class="wrap">
@@ -529,6 +531,13 @@ let PL={};try{PL=JSON.parse(localStorage.getItem('sj-place')||'{}')||{}}catch(e)
 const stoSave=()=>{try{localStorage.setItem('sj-ore',JSON.stringify(STO));localStorage.setItem('sj-place',JSON.stringify(PL))}catch(e){}};
 const STK=['dirt','stone','coal','iron','gold','dia','wool','egg'],TEX={dirt:'td',stone:'ts',coal:'tc',iron:'ti',gold:'tgo',dia:'tdi'};
 let stoSel=null;
+let HELD='';try{HELD=localStorage.getItem('sj-held')||''}catch(e){}
+function ownsI(n){return Object.keys(CR).some(k=>CR[k]&&k.endsWith(':'+n))}
+function heldIc(){if(!HELD||!ownsI(HELD))return null;const r=RCP.find(x=>x[0]===HELD);return r?r[2]:null}
+function holdSet(n){HELD=n;try{localStorage.setItem('sj-held',n)}catch(e){}beep(500,.05);setTimeout(()=>beep(700,.06),60);render();const t=$('say');if(t){t.textContent=(n||PKN[tier()]+' 곡괭이')+' 들기!';saidAt=-2}}
+function holdRow(){const its=RCP.filter(x=>ownsI(x[0]));const cur=heldIc()?HELD:'';
+ return `<div class="hold"><b>✋ 손에 들기</b><button class="sto${cur===''?' on':''}" data-hold="">⛏<span>곡괭이</span></button>`+its.map(([n,,ic])=>`<button class="sto${cur===n?' on':''}" data-hold="${n}"><svg viewBox="0 0 8 8" aria-hidden="true">${ITEM[ic]}</svg><span>${n}</span></button>`).join('')+(RIDE>=0?'<button class="sto" id="unride">🐷<span>돼지에서 내리기</span></button>':'')+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hold]');if(b){holdSet(b.dataset.hold);return}if(e.target.closest('#unride'))rideSet(-1)});
 // 곡괭이 단계: 0 나무, 1 돌, 2 철, 3 다이아. 창고 광물로 만들거나 경험치 레벨로 받아요
 let PK=0;try{PK=+localStorage.getItem('sj-pick')||0}catch(e){}
 const PKN=['나무','돌','철','다이아'],PKC=['#b8894f','#9a9a9a','#e6e6e6','#4ee6d6'],PKR=[null,{stone:3},{iron:3},{dia:3}];
@@ -558,16 +567,20 @@ let aniOn=false,aniT=null;
 let FARM={};try{FARM=JSON.parse(localStorage.getItem('sj-farm')||'{}')||{}}catch(e){}
 const farmDay=()=>{const t=key(new Date());if(FARM.day!==t)FARM={day:t,sh:[],egg:false};return FARM};
 const farmSave=()=>{try{localStorage.setItem('sj-farm',JSON.stringify(FARM))}catch(e){}};
-const sheared=i=>farmDay().sh.includes(i);const NESTX=486;
+const sheared=i=>farmDay().sh.includes(i);
+let RIDE=-1;{const f=farmDay();if(typeof f.ride==='number')RIDE=f.ride}
+const rideOff=()=>RIDE>=0?14:0;
+function rideSet(i){RIDE=i;const f=farmDay();f.ride=i<0?null:i;farmSave();if(i>=0){ANI[i].x=hp.x}else if(ANI[f.lastRide??0]){ANI[f.lastRide??0].x=hp.x}f.lastRide=i>=0?i:f.lastRide;farmSave();render();const t=$('say');if(t){t.textContent=i>=0?'돼지 타고 달려요! 두 배 빨라':'돼지야 고마워!';saidAt=-2}}
+function ride(i){quizThen(()=>{[300,250,350].forEach((f,j)=>setTimeout(()=>beep(f,.08),j*90));rideSet(i)},'🐷 돼지 타기!')}const NESTX=486;
 function nestSvg(){if(farmDay().egg)return `<g transform="translate(${NESTX} ${gy(NESTX)-6})"><rect x="0" y="0" width="22" height="6" fill="#d8b04a"/><rect x="2" y="-2" width="18" height="2" fill="#c09a38"/></g>`;
  return `<g class="egg" transform="translate(${NESTX} ${gy(NESTX)-6})"><rect x="-8" y="-22" width="38" height="30" fill="transparent"/><rect x="0" y="0" width="22" height="6" fill="#d8b04a"/><rect x="2" y="-2" width="18" height="2" fill="#c09a38"/><g transform="translate(6 -11) scale(1.3)">${mat('egg','').replace(/<\/?svg[^>]*>/g,'')}</g><text class="oar" x="11" y="-16" text-anchor="middle" font-size="12" fill="#ffcf3a">▼</text></g>`}
 function eggTake(){if(farmDay().egg)return;quizThen(()=>{farmDay().egg=true;farmSave();STO.egg=(STO.egg||0)+1;stoSave();beep(880,.06);setTimeout(()=>beep(1175,.1),80);render();$('say').textContent='달걀 1개 획득! 창고에 쏙';saidAt=-2},'🥚 달걀 줍기!')}
 function shear(i){quizThen(()=>{const f=farmDay();if(!f.sh.includes(i))f.sh.push(i);farmSave();STO.wool=(STO.wool||0)+1;stoSave();[700,900,700].forEach((x,j)=>setTimeout(()=>beep(x,.04),j*70));render();$('say').textContent='양털 1개 획득! 창고에 쏙';saidAt=-2},'✂️ 양털 깎기!')}
 function aniG(a,i){const A=AS[a.k],y=gy(a.x)-A.h-a.hop;
  return `<g class="ani" data-a="${i}" transform="translate(${a.x} ${y})"><rect x="-6" y="-8" width="36" height="${A.h+10}" fill="transparent"/><g transform="${a.dir<0?'translate(24 0) scale(-1 1)':''}">${a.k==='sheep'&&sheared(i)?A.d.replace(/#f4f1ea|#e3ded2|#d9d4c8/g,'#dcc6b2'):A.d}</g></g>`}
-const aniSvg=()=>nestSvg()+'<g id="anis">'+ANI.map(aniG).join('')+'</g>';
+const aniSvg=()=>nestSvg()+'<g id="anis">'+ANI.map((a,i)=>i===RIDE?'':aniG(a,i)).join('')+'</g>';
 function aniTick(){if(!aniOn){aniT=null;return}
- ANI.forEach((a,i)=>{if(a.hop>0)a.hop=Math.max(0,a.hop-2);
+ ANI.forEach((a,i)=>{if(i===RIDE)return;if(a.hop>0)a.hop=Math.max(0,a.hop-2);
   if(a.wait>0)a.wait--;else{const d=a.tx-a.x;if(Math.abs(d)<1.5){a.wait=15+Math.floor(Math.random()*50);a.tx=Math.max(30,Math.min(820,a.x+(Math.random()<.5?-1:1)*(30+Math.random()*110)))}else{a.dir=d>0?1:-1;a.x+=a.dir*(a.k==='chick'?2:1.3)}}
   const g=document.querySelector(`#anis [data-a="${i}"]`);if(g)g.outerHTML=aniG(a,i)});
  aniT=setTimeout(aniTick,110)}
@@ -577,6 +590,7 @@ function aniPet(i){const a=ANI[i],A=AS[a.k];if(!a)return;a.hop=12;a.wait=25;
  const h=m.lastElementChild;setTimeout(()=>h&&h.remove(),1400);
  const t=$('say');if(t){t.textContent=A.n+((A.n.charCodeAt(A.n.length-1)-0xAC00)%28?'아':'야')+' 안녕! 쓰담쓰담';saidAt=-2}
  if(a.k==='sheep'){if(sheared(i)){if(t)t.textContent='털은 내일 다시 자라요!'}else setTimeout(()=>shear(i),500)}
+ else if(a.k==='pig'){if(t)t.textContent='꿀꿀! 태워 줄까?';setTimeout(()=>ride(i),500)}
  else if(a.k==='chick'&&t)t.textContent=farmDay().egg?'달걀은 내일 또 낳아요!':'둥지에 달걀이 있어! 눌러 봐';}
 
 // 블록 질감 (4px 픽셀 무늬)
@@ -644,7 +658,7 @@ function drawMap(lvl){
  aniOn=!night;if(!night)s+=aniSvg();
  const pc=PK>=lvTier()?PKC[PK]:LV[lvl-1][2];
  s+=ores().map(o=>{const oy=gy(o.x)-20;return `<g class="ore" data-k="${o.k}" transform="translate(${o.x} ${oy})"><rect width="20" height="20" fill="url(#ts)" stroke="#1f1d1b" stroke-width="1"/>${mat(o.m,'').replace('<svg ','<svg x="2" y="2" width="16" height="16" ')}<g class="crk" fill="#111" opacity="0"><rect x="9" y="2" width="2" height="6"/><rect x="7" y="8" width="2" height="4"/><rect x="11" y="10" width="4" height="2"/><rect x="3" y="12" width="4" height="2"/><rect x="14" y="14" width="2" height="4"/><rect x="2" y="4" width="3" height="2"/></g><text class="oar" x="10" y="-6" text-anchor="middle" font-size="14" fill="#ffcf3a">▼</text></g>`}).join('');
- s+=`<g id="hero" transform="translate(${hp.x} ${gy(hp.x)-64})"><rect x="0" y="62" width="24" height="3" fill="#000" opacity=".25"/><g id="herob"><rect x="4" y="0" width="16" height="16" fill="#f2c79a"/><rect x="4" y="0" width="16" height="5" fill="#3a2a1a"/><rect x="7" y="8" width="3" height="3" fill="#1f1d1b"/><rect x="14" y="8" width="3" height="3" fill="#1f1d1b"/><rect x="4" y="16" width="16" height="22" fill="#2f80ed"/><rect x="4" y="16" width="16" height="4" fill="#5a9cf5"/><rect x="16" y="16" width="4" height="22" fill="#2468c4"/><rect x="4" y="34" width="16" height="4" fill="#3a2a1a"/><g id="ar1"><rect x="0" y="16" width="4" height="18" fill="#e0b080"/><rect x="0" y="16" width="4" height="6" fill="#2f80ed"/></g><g id="ar2"><rect x="20" y="16" width="4" height="18" fill="#f2c79a"/><rect x="20" y="16" width="4" height="6" fill="#2468c4"/></g><rect x="4" y="5" width="2" height="4" fill="#3a2a1a"/><rect x="18" y="5" width="2" height="4" fill="#3a2a1a"/><rect x="10" y="12" width="4" height="1" fill="#b07a5a"/><rect id="lg1" x="4" y="38" width="7" height="26" fill="#3b4a8a"/><rect id="lg2" x="13" y="38" width="7" height="26" fill="#2e3a70"/><g transform="translate(5 12)"><g id="tool"><rect x="22" y="12" width="3" height="20" fill="#6b4422"/><rect x="16" y="8" width="16" height="4" fill="${pc}"/><rect x="14" y="12" width="4" height="3" fill="${pc}"/><rect x="30" y="12" width="4" height="3" fill="${pc}"/></g></g></g><text x="12" y="-8" text-anchor="middle" font-size="14" fill="${night?'#fff':'#1f1d1b'}" font-family="Jua">보물1</text><text id="say" x="12" y="-30" text-anchor="middle" font-size="15" fill="#1f1d1b" font-family="Jua"></text></g>`;
+ s+=`<g id="hero" transform="translate(${hp.x} ${gy(hp.x)-64-rideOff()})"><rect x="0" y="62" width="24" height="3" fill="#000" opacity=".25"/><g id="herob">${RIDE>=0?`<g transform="translate(-2 62)">${AS.pig.d}</g>`:''}<rect x="4" y="0" width="16" height="16" fill="#f2c79a"/><rect x="4" y="0" width="16" height="5" fill="#3a2a1a"/><rect x="7" y="8" width="3" height="3" fill="#1f1d1b"/><rect x="14" y="8" width="3" height="3" fill="#1f1d1b"/><rect x="4" y="16" width="16" height="22" fill="#2f80ed"/><rect x="4" y="16" width="16" height="4" fill="#5a9cf5"/><rect x="16" y="16" width="4" height="22" fill="#2468c4"/><rect x="4" y="34" width="16" height="4" fill="#3a2a1a"/><g id="ar1"><rect x="0" y="16" width="4" height="18" fill="#e0b080"/><rect x="0" y="16" width="4" height="6" fill="#2f80ed"/></g><g id="ar2"><rect x="20" y="16" width="4" height="18" fill="#f2c79a"/><rect x="20" y="16" width="4" height="6" fill="#2468c4"/></g><rect x="4" y="5" width="2" height="4" fill="#3a2a1a"/><rect x="18" y="5" width="2" height="4" fill="#3a2a1a"/><rect x="10" y="12" width="4" height="1" fill="#b07a5a"/><rect id="lg1" x="4" y="38" width="7" height="26" fill="#3b4a8a"/><rect id="lg2" x="13" y="38" width="7" height="26" fill="#2e3a70"/><g transform="translate(5 12)"><g id="tool">${heldIc()?`<g transform="translate(15 6) scale(2.4)">${ITEM[heldIc()]}</g>`:`<rect x="22" y="12" width="3" height="20" fill="#6b4422"/><rect x="16" y="8" width="16" height="4" fill="${pc}"/><rect x="14" y="12" width="4" height="3" fill="${pc}"/><rect x="30" y="12" width="4" height="3" fill="${pc}"/>`}</g></g>${HELD==='횃불'&&heldIc()&&night?'<circle cx="30" cy="20" r="70" fill="#ffcf3a" opacity=".18"/>':''}</g><text x="12" y="-8" text-anchor="middle" font-size="14" fill="${night?'#fff':'#1f1d1b'}" font-family="Jua">보물1</text><text id="say" x="12" y="-30" text-anchor="middle" font-size="15" fill="#1f1d1b" font-family="Jua"></text></g>`;
  $('map').innerHTML=s;follow();if(aniOn&&!aniT)aniT=setTimeout(aniTick,110);
 }
 
@@ -683,7 +697,7 @@ function render(){
  const wb=weekBag(cur);
  $('craft').innerHTML=RCP.map(([n,need,ic,d],ri)=>{const hv=m=>(wb[m]||0)+(STO[m]||0),okk=Object.keys(need).every(m=>hv(m)>=need[m]),made=crafted(n);return `<li class="${made?'ok':''}"><svg viewBox="0 0 8 8" aria-hidden="true">${ITEM[ic]}</svg><span><b>${n}</b> ${made?'<span style="color:var(--gold)">완성!</span>':okk?`<button class="cbtn" data-cr="${ri}">🔨 만들기</button>`:''}<span class="tag">${d}</span><span class="ing">${Object.keys(need).map(m=>`<span class="${hv(m)>=need[m]?'full':''}">${mat(m)}${M[m][0]} ${Math.min(hv(m),need[m])}/${need[m]}</span>`).join('')}</span></span></li>`}).join('');
  const cnt={};for(const k in CR)if(CR[k]){const n=k.split(':')[1];cnt[n]=(cnt[n]||0)+1}
- $('myit').innerHTML='<b>🎒 내가 만든 아이템</b> '+(Object.keys(cnt).length?RCP.filter(x=>cnt[x[0]]).map(([n,,ic])=>`<span class="it"><svg viewBox="0 0 8 8" aria-hidden="true">${ITEM[ic]}</svg>${n}${cnt[n]>1?' ×'+cnt[n]:''}</span>`).join(''):'<span class="muted">아직 없어요. 재료를 모아 만들어 봐요!</span>')+'<div class="muted">만든 아이템은 계속 남아요. 제작대 목록은 매주 월요일에 새로 시작해서 또 만들 수 있어요.</div>';
+ $('myit').innerHTML='<b>🎒 내가 만든 아이템</b> '+(Object.keys(cnt).length?RCP.filter(x=>cnt[x[0]]).map(([n,,ic])=>`<button class="it${HELD===n?' on':''}" data-hold="${n}" aria-label="${n} 손에 들기"><svg viewBox="0 0 8 8" aria-hidden="true">${ITEM[ic]}</svg>${n}${cnt[n]>1?' ×'+cnt[n]:''}</button>`).join(''):'<span class="muted">아직 없어요. 재료를 모아 만들어 봐요!</span>')+'<div class="muted">만든 아이템은 계속 남아요. 누르면 보물1이 손에 들어요. 제작대 목록은 매주 월요일에 새로 시작해서 또 만들 수 있어요.</div>';
  // 도전과제
  const all=Object.values(S.days),fulls=Object.keys(S.days).filter(k=>{const q=quests(k,l);const dd=S.days[k];return q.length&&q.every(id=>dd.done&&dd.done[id])});
  const A=[['첫 블록 캐기',x>0],['첫 다이아몬드',all.some(d=>bag(d).dia)],['하트 가득 하루',fulls.length>0],['3일 하트 가득',fulls.length>=3],['책 10권',S.books>=10],['돌 곡괭이 획득',tier()>=1],['보물상자 열기',wx0()>=500],['다이아 곡괭이 획득',tier()>=3]];
@@ -826,6 +840,7 @@ function digFree(){ // 단어 광산에서 맞히면 캐릭터 옆 땅을 자동
  for(let k=0;k<COLS;k++)for(const c of [c0+k,c0-k])if(c>=0&&c<COLS&&!NODIG.includes(c)&&H[c]>0&&canDig(c)){digDo(c);return true}
  return false}
 function digDo(c){ // 블록 캐기 애니메이션 후 지형 낮추기
+ if(heldIc()){HELD='';try{localStorage.setItem('sj-held','')}catch(e){}render()}
  const depth=DIG[c]||0,v=rnd(c*31+depth),pl=PL[c]||[];
  const mk=pl.length?pl[pl.length-1]:depth<2?'dirt':v>.91?'dia':v>.88?'gold':v>.8?'iron':v>.7?'coal':'stone',m=[M[mk][0]];
  hp.dir=c*20>=hp.x?1:-1;swinging=true;let n=0;const tl=$('tool');
@@ -849,7 +864,7 @@ function placeBlock(){ // 창고 블록을 캐릭터 앞에 놓기
 function pkBtn(){const t=tier();if(t>=3)return '<span class="pkn">⛏ 다이아 곡괭이 (최고!)</span>';const nx=t+1,need=PKR[nx],ok=Object.keys(need).every(m=>(STO[m]||0)>=need[m]);
  return `<span class="pkn">⛏ 지금: ${PKN[t]} 곡괭이</span><button id="pkb" class="sto pkb"${ok?'':' disabled'}>🔨 ${PKN[nx]} 곡괭이 만들기 (${oreTxt2(need)})</button>`}
 document.addEventListener('click',e=>{if(e.target.closest('#pkb'))pickCraft()});
-function stoRender(){const e=$('sto');if(!e)return;const ks=STK.filter(k=>STO[k]>0);
+function stoRender(){const e=$('sto');if(!e)return;setTimeout(()=>{const h=$('holdbox');if(h)h.innerHTML=holdRow()},0);const ks=STK.filter(k=>STO[k]>0);
  if(stoSel&&!(STO[stoSel]>0))stoSel=null;
  e.innerHTML='<b>⛏ 내 창고</b> '+(ks.length?ks.map(k=>`<button class="sto${stoSel===k?' on':''}" data-st="${k}" aria-label="${M[k][0]} ${STO[k]}개, 놓을 블록으로 고르기">${mat(k,'')}<span>${STO[k]}</span></button>`).join(''):'<span class="muted">아직 비었어요. 단어를 맞혀 블록을 캐면 여기에 모여요.</span>')+pkBtn()+(ks.length?'<span class="muted">블록을 고르고 🧱 놓기를 누르면 앞에 쌓여요. 철·금·다이아·양털·달걀은 제작대 재료로도 써요.</span>':'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;stoSel=stoSel===b.dataset.st?null:b.dataset.st;stoRender()});
@@ -953,10 +968,10 @@ function step(t){
  const h=$('hero');if(!h){raf=0;return}
  let mv=hp.go;
  if(!mv&&hp.to!=null){const d=hp.to-hp.x;if(Math.abs(d)<4){hp.to=null;if(hp.mine)setTimeout(mine,50)}else mv=Math.sign(d)}
- if(mv){hp.dir=mv;hp.x=Math.max(0,Math.min(976,hp.x+mv*160*dt));hp.t+=dt}
+ if(mv){hp.dir=mv;hp.x=Math.max(0,Math.min(976,hp.x+mv*160*(RIDE>=0?2:1)*dt));hp.t+=dt}
  if(hp.jy<0||hp.vy<0){hp.vy+=1400*dt;hp.jy=Math.min(0,hp.jy+hp.vy*dt);if(hp.jy===0)hp.vy=0}
  follow();
- h.setAttribute('transform',`translate(${hp.x.toFixed(1)} ${(gy(hp.x)-64+hp.jy).toFixed(1)})`);
+ h.setAttribute('transform',`translate(${hp.x.toFixed(1)} ${(gy(hp.x)-64-rideOff()+hp.jy).toFixed(1)})`);
  follow();$('herob').setAttribute('transform',hp.dir<0?'translate(24 0) scale(-1 1)':'');
  const sw=mv&&!hp.jy?Math.round(Math.sin(hp.t*14)*4):0;
  $('lg1').setAttribute('height',26-Math.max(0,sw));$('lg2').setAttribute('height',26-Math.max(0,-sw));$('ar1').setAttribute('transform',`rotate(${sw*6} 2 17)`);if(!swinging)$('ar2').setAttribute('transform',`rotate(${-sw*6} 22 17)`);
