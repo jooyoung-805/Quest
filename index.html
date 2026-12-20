@@ -127,6 +127,8 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .dgcnt{font-size:13px;color:var(--soft);text-align:right}
 .dgar{height:190px;display:grid;place-items:center;position:relative}
 #dgmon svg{width:120px;height:160px;shape-rendering:crispEdges}
+.dgmhp{text-align:center;color:#fff;font-family:Jua,sans-serif;font-size:14px;min-height:20px}.dgmhp i{display:inline-block;width:14px;height:10px;margin:0 2px;background:#3a3633;border:2px solid #1f1d1b;vertical-align:middle}.dgmhp i.on{background:#e04848}.dgmhp small{color:#ffcf3a}
+.dgtmb{height:8px;background:#3a3633;border:2px solid #1f1d1b;margin:4px 0}.dgtmb i{display:block;height:100%;width:100%;background:#4ee6d6;transition:width .2s linear}.dgtmb i.low{background:#e04848}
 #dgmon.in{animation:min .35s ease-out}#dgmon.hit{animation:mhit .25s}#dgmon.die{animation:mdie .6s forwards}#dgmon.atk{animation:matk .35s}
 @keyframes min{from{transform:translateX(120px);opacity:0}}@keyframes mhit{50%{transform:translateX(8px);filter:brightness(2) saturate(0)}}
 @keyframes mdie{to{transform:rotate(90deg) translateY(40px);opacity:0}}@keyframes matk{50%{transform:scale(1.25) translateY(10px)}}
@@ -373,6 +375,7 @@ body{zoom:var(--z,1)}
  <div class="dgw">
   <div class="dgtop"><b id="dgt"></b><span id="dghp"></span><button id="dgx">나가기</button></div>
   <div class="dgbar"><i id="dgkill"></i></div><div class="dgcnt" id="dgcnt"></div>
+  <div class="dgmhp" id="dgmhp"></div><div class="dgtmb"><i id="dgtm"></i></div>
   <div class="dgar" id="dgar"><div id="dgmon"></div><div class="dgfx" id="dgfx"></div></div>
   <div class="dgq" id="dgq"></div>
   <div class="dga" id="dga">&nbsp;</div>
@@ -779,11 +782,26 @@ function dgStart(lv){
  $('dgn').classList.add('on');document.body.style.overflow='hidden';dgNext();dgPad();dgRender();beep(220,.1);setTimeout(()=>beep(330,.1),120);
 }
 function dgHP(){$('dghp').innerHTML=Array.from({length:run.max||5},(_,i)=>HEART(i<run.hp)).join('')+(run.blk?`<small class="dgb">🗡${run.blk}</small>`:'')+(run.rev?'<small class="dgb">🍎</small>':'')}
-function dgNext(){const L=DGL[run.st][run.lv-1];run.cur=L[3]();run.inp='';run.miss=0;run.lock=false;
+// 몬스터 세기: 단계가 오를수록 체력·공격력이 세지고, 시간 안에 못 풀면 몬스터가 공격해요
+function dgStat(){const t=dgTier(run.lv),n=run.kill+1,boss=n===10;
+ const mh=boss?2+t:t===3?2:t===2?(n%2===0?2:1):(n%3===0?2:1);
+ const sec=run.st===2?(run.lv<=5?15:20):run.lv<=2?15:run.lv<=6?30:run.lv<=8?35:40;
+ return {mh,boss,dmg:t===3||boss?2:1,sec}}
+function dgMH(){const e=$('dgmhp');if(!e)return;e.innerHTML=(run.boss?'<b>👑 보스</b> ':run.mhMax>1?'<b>💪 강한 몬스터</b> ':'')+Array.from({length:run.mhMax},(_,i)=>`<i class="${i<run.mh?'on':''}"></i>`).join('')+(run.dmg>1?' <small>공격력 2</small>':'')}
+function dgQ(){const L=DGL[run.st][run.lv-1];run.cur=L[3]();run.inp='';run.miss=0;run.lock=false;run.tEnd=Date.now()+run.sec*1000;
+ $('dgq').textContent=run.cur.q+(run.cur.q.includes('□')?'':' = ?');$('dga').textContent=' '}
+function dgNext(){const L=DGL[run.st][run.lv-1],S0=dgStat();run.mh=run.mhMax=S0.mh;run.boss=S0.boss;run.dmg=S0.dmg;run.sec=S0.sec;
  $('dgt').textContent=`${run.st===1?'스테이지 1':'스테이지 2'} · ${L[0]}`;dgHP();
  $('dgkill').style.width=run.kill*10+'%';$('dgcnt').textContent=`쓰러뜨린 몬스터 ${run.kill} / 10`;
- const m=$('dgmon');m.className='';m.innerHTML=zsvg(run.st,run.lv);void m.offsetWidth;m.className='in';
- $('dgq').textContent=run.cur.q+(run.cur.q.includes('□')?'':' = ?');$('dga').textContent=' ';$('dgm').textContent=`${L[2]}이(가) 나타났다! 정답을 맞혀서 쓰러뜨려요`;}
+ const m=$('dgmon');m.className='';m.innerHTML=zsvg(run.st,run.lv);const sv=m.firstElementChild;if(sv){const k=run.boss?1.35:run.mhMax>1?1.15:1;sv.style.width=120*k+'px';sv.style.height=160*k+'px'}void m.offsetWidth;m.className='in';
+ dgMH();dgQ();$('dgm').textContent=run.boss?`보스 ${L[2]}이(가) 나타났다! ${run.mhMax}번 맞혀야 쓰러져요`:run.mhMax>1?`강한 ${L[2]}이(가) 나타났다! 2번 맞혀야 쓰러져요`:`${L[2]}이(가) 나타났다! 정답을 맞혀서 쓰러뜨려요`;}
+function dgHurt(t){const m=$('dgmon');if(run.blk>0){run.blk--;beep(300,.08);setTimeout(()=>beep(200,.1),80);dgFx('🗡 막았다!','#4ee6d6')}else{run.hp=Math.max(0,run.hp-run.dmg);beep(150,.2);dgFx(run.dmg>1?'아야! -2':'아야!','#e04848')}
+ m.className='';void m.offsetWidth;m.className='atk';dgHP();
+ if(run.hp<=0&&run.rev>0){run.rev--;run.hp=3;dgHP();setTimeout(()=>{dgFx('🍎 부활!','#ffcf3a');[523,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*90))},400)}
+ if(run.hp<=0){run.lock=true;setTimeout(dgLose,700);return true}return false}
+setInterval(()=>{if(!run||run.done||run.lock||!run.tEnd||!$('dgn').classList.contains('on'))return;const left=run.tEnd-Date.now(),b=$('dgtm');
+ if(b){b.style.width=Math.max(0,left/(run.sec*1000)*100)+'%';b.classList.toggle('low',left<5000)}
+ if(left<=0){run.tEnd=Date.now()+run.sec*1000;if(!dgHurt())$('dgm').textContent='⏱ 시간 초과! 몬스터가 공격했어요. 서둘러요!'}},200);
 function dgPad(){$('dgpad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','공격!'].map(k=>`<button data-k="${k}" class="${k==='공격!'?'go':''}">${k}</button>`).join('')+'<button data-k="hint" class="hint" style="grid-column:1/-1">💡 힌트 보기</button>'}
 function dgFx(t,c){const f=$('dgfx');f.textContent=t;f.style.color=c;f.style.opacity=1;f.style.transform='translateY(0)';f.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-50px)',opacity:0}],{duration:700,fill:'forwards'})}
 function dgKey(k){if(!run||run.lock)return;
@@ -793,15 +811,15 @@ function dgKey(k){if(!run||run.lock)return;
  else if(run.inp.length<4)run.inp+=k;
  $('dga').textContent=run.inp||' '}
 function dgCheck(){const m=$('dgmon'),v=+run.inp;run.lock=true;
- if(v===run.cur.a){beep(660,.06);setTimeout(()=>beep(990,.1),70);dgFx('⚔ 명중!','#ffcf3a');m.className='hit';
+ if(v===run.cur.a){beep(660,.06);setTimeout(()=>beep(990,.1),70);run.mh--;dgMH();m.className='hit';
+  if(run.mh>0){dgFx('⚔ 명중! 아직 버텨요','#ffcf3a');$('dgm').textContent=`조금만 더! ${run.mh}번 더 맞혀요`;setTimeout(()=>{m.className='';dgQ()},700);return}
+  dgFx(run.boss?'👑 보스 격파!':'⚔ 명중!','#ffcf3a');
   setTimeout(()=>{m.className='die';run.kill++;$('dgkill').style.width=run.kill*10+'%';$('dgcnt').textContent=`쓰러뜨린 몬스터 ${run.kill} / 10`;$('dgm').textContent='몬스터가 쓰러졌어요!'},250);
   setTimeout(()=>{if(run.kill>=10)dgWin();else dgNext()},1000)}
- else{run.miss++;if(run.blk>0){run.blk--;beep(300,.08);setTimeout(()=>beep(200,.1),80);dgFx('🗡 막았다!','#4ee6d6')}else{run.hp--;beep(150,.2);dgFx('아야!','#e04848')}m.className='';void m.offsetWidth;m.className='atk';dgHP();
-  if(run.hp<=0&&run.rev>0){run.rev--;run.hp=3;dgHP();setTimeout(()=>{dgFx('🍎 부활!','#ffcf3a');[523,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*90))},400)}
-  if(run.hp<=0){setTimeout(dgLose,700);return}
-  $('dgm').textContent=(run.miss>=2?`정답은 ${run.cur.a}이었어요. 다음 몬스터로!`:(run.cur.h?'힌트: '+run.cur.h:'다시 한 번 계산해 봐요!'));
+ else{run.miss++;if(dgHurt())return;
+  $('dgm').textContent=(run.miss>=2?`정답은 ${run.cur.a}이었어요. 새 문제로!`:(run.cur.h?'힌트: '+run.cur.h:'다시 한 번 계산해 봐요!'));
   run.inp='';$('dga').textContent=' ';
-  if(run.miss>=2){setTimeout(dgNext,1600)}else run.lock=false}}
+  if(run.miss>=2){setTimeout(dgQ,1600)}else run.lock=false}}
 function dgWin(){const id=run.st+'-'+run.lv,first=!DG.clr[id];DG.clr[id]=true;let rw;
  if(first){const n=dgTier(run.lv);DG.tix=(DG.tix||0)+n;DG.bonus=(DG.bonus||0)+1;rw=`🎫 10분 자유 휴식권 ${n}장 + 🔑 열쇠 1개 + 보물: ${TRS[run.st][run.lv-1]}`}
  else{const o=dgOre(run.lv);for(const k in o)STO[k]=(STO[k]||0)+o[k];stoSave();rw=`⛏ ${oreTxt(o)} → 창고로! (휴식권은 처음 깰 때만 받아요. 다음 단계에 도전해 봐요!)`}
