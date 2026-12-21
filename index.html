@@ -96,6 +96,26 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .dgb{font-size:13px;margin-left:4px;color:#fff}
 .dgeq{display:grid;gap:4px;margin:6px 0;font-size:14px}.dgeq .gq{display:flex;gap:6px;align-items:center;opacity:.5}.dgeq .gq.on{opacity:1}.dgeq svg{width:22px;height:22px;flex:none;shape-rendering:crispEdges}
 .lockn{color:#c43c3c;font-family:Jua,sans-serif;margin:4px 0}.lockn:empty{display:none}body.pastday #fixed .ck,body.pastday #own .ck,body.pastday .cam{opacity:.45}
+.altab{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.altab button{font-family:Jua,sans-serif;font-size:16px}.altab button.on{background:#2f6b4f;color:#fff}
+.almis,.alflask{background:#fff8e6;border:3px solid var(--line);padding:10px;margin-bottom:10px}
+.alname{font-family:Jua,sans-serif;font-size:22px;margin-bottom:6px}.alfl{font-size:40px;text-align:center}
+.alchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.alchips>span,.alchips>button{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:2px solid var(--line);border-radius:20px;background:#fff;font-family:Jua,sans-serif;font-size:16px}
+.alchips i{width:12px;height:12px;border-radius:50%;border:1px solid #1f1d1b;display:inline-block}.alchips .full{background:#d8f5c8}
+.alm{font-family:Jua,sans-serif;min-height:22px;margin-top:6px}
+.alst{display:flex;gap:10px;align-items:flex-start;background:#fff3c8;border:3px solid #d8b04a;padding:10px;margin-top:8px}.alpic{font-size:44px;line-height:1;min-width:64px;text-align:center;flex:none;background:#fff;border:2px solid #d8b04a;padding:8px;border-radius:8px}
+.alst p{margin:4px 0}.alst b{font-family:Jua,sans-serif;font-size:18px}.alx{color:#2f6b4f;font-family:Jua,sans-serif;margin-top:4px}
+.alhd{font-family:Jua,sans-serif;margin:8px 0 4px}
+.alels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.alels button{display:flex;flex-direction:column;align-items:center;position:relative;font-family:Jua,sans-serif;font-size:14px;padding:6px 2px;min-height:76px}
+.alels button small{position:absolute;left:5px;top:3px;font-size:11px}.alels button span{width:38px;height:38px;border-radius:50%;border:2px solid #1f1d1b;display:grid;place-items:center;font-size:17px;margin-bottom:2px}
+.alels button:disabled{opacity:.35}
+.chb{position:relative;display:inline-block;line-height:0}.chb em{position:absolute;right:-6px;top:-6px;font-style:normal;font-size:15px;line-height:1}.chb i{position:absolute;left:0;right:0;bottom:24%;text-align:center;font-style:normal;font-family:Jua,sans-serif;font-size:11px;line-height:1;color:#1f1d1b;display:none}
+.chr{shape-rendering:crispEdges;display:block}
+.alels .chb{width:auto;height:auto;border:0;border-radius:0;background:none;margin-bottom:2px;display:inline-block}
+.almis,.alflask,.alst,.alchr>div,.alc b,.aldex button,.alchips>span,.alchips>button{color:#1f1d1b}.almis .muted,.alflask .muted,.alst .muted,.alchr .muted{color:#6b5a48}
+.almeet{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0}.alc{display:flex;flex-direction:column;align-items:center;gap:2px}.alc b{font-family:Jua,sans-serif;font-size:14px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:0 8px}.alpl{font-family:Jua,sans-serif;font-size:26px;color:#2f80ed}.alres{font-size:44px;line-height:52px}
+.alchr{display:grid;gap:8px}.alchr>div{display:flex;gap:10px;align-items:center;background:#fff8e6;border:2px solid var(--line);padding:8px}.alchr p{margin:2px 0}.alchr .lk{opacity:.45}
+.aldex{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}.aldex button{display:flex;flex-direction:column;align-items:center;font-size:12px;padding:6px 2px;min-height:84px}.aldex button span{font-size:28px}.aldex button b{font-family:Jua,sans-serif;font-size:13px}.aldex button:disabled{opacity:.5}
 .myit{margin-top:10px;padding:8px;border:3px solid var(--line);background:var(--card2);display:flex;flex-wrap:wrap;gap:6px;align-items:center}.myit .muted{flex-basis:100%;font-size:13px}
 .myit .it{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:#fff6d6;border:2px solid var(--line)}.myit svg{width:22px;height:22px;shape-rendering:crispEdges}
 .craft li:not(.ok)>svg{opacity:.4;filter:grayscale(1)}
@@ -316,6 +336,13 @@ body{zoom:var(--z,1)}
    <div class="muted" id="dginfo"></div>
    <h3>보물 진열장</h3>
    <div class="dgtr" id="dgtr"></div>
+  </section>
+  <section class="card px al" id="al">
+   <h2>🧪 원소 연구소</h2>
+   <p class="muted">원소를 필요한 개수만큼 모아 분자를 만들어요. 자유 모드에서는 마음대로 섞어서 숨은 분자를 찾아요. 분자를 5개 발견할 때마다 다이아 1개를 창고에 넣어 줘요.</p>
+   <div class="altab"><button id="alt0" class="on">🎯 분자 만들기</button><button id="alt1">🧪 자유 모드</button><button id="alt2">📖 도감</button><button id="alt3">👾 원소 캐릭터</button></div>
+   <div id="alpane"></div>
+   <div id="alel"></div>
   </section>
   <section class="card px wg" id="wg">
    <h2>단어 광산</h2>
@@ -1095,6 +1122,104 @@ document.addEventListener('input',e=>{
  try{localStorage.setItem('sj-quest',JSON.stringify(S))}catch(er){}
  clearTimeout(pk);pk=setTimeout(()=>{persist(cur);const f=document.activeElement&&document.activeElement.id;render();if(f&&$(f)){const el=$(f);el.focus();el.setSelectionRange(el.value.length,el.value.length)}},900);
 });
+
+// 원소 연구소: 분자 만들기 / 자유 모드 / 도감 (이 기기에 저장)
+const EL=[['H','수소',1,'#9fe3c9'],['C','탄소',6,'#ffd27a'],['N','질소',7,'#a8c8ff'],['O','산소',8,'#ffb3a8'],['P','인',15,'#ffc8e8'],['S','황',16,'#fff08a'],['Cl','염소',17,'#c8f0a0'],['I','아이오딘',53,'#d8b8ff'],
+ ['Na','나트륨',11,'#ffcfa0'],['Mg','마그네슘',12,'#bfeef0'],['Al','알루미늄',13,'#d8dde8'],['K','칼륨',19,'#f0d8ff'],['Ca','칼슘',20,'#cfe0ff'],['Fe','철',26,'#f0b8a8'],['Cu','구리',29,'#f5c890'],['Zn','아연',30,'#d0d8d0']];
+const ELC={H:['🎈','풍선 수소','나는 우주에서 제일 많은 원소야!'],C:['💎','다이아 탄소','연필심도 다이아몬드도 다 나로 만들어졌어!'],N:['☁️','공기 대장 질소','공기의 80%는 내 차지야!'],O:['🍃','숨쉬기 산소','내가 없으면 아무도 숨을 못 쉬어!'],P:['🔥','성냥 인','성냥 끝에서 불꽃을 일으켜!'],S:['🌋','화산 황','노란 몸에서 화산 냄새가 나!'],Cl:['🏊','수영장 염소','물속 나쁜 세균을 물리쳐!'],I:['🔍','보라 탐정 아이오딘','녹말을 보라색으로 찾아내는 탐정이야!'],
+ Na:['🧂','소금 나트륨','물에 넣으면 펑! 혼자 두면 위험해!'],Mg:['🎆','불꽃놀이 마그네슘','탈 때 눈부시게 하얀 빛을 내!'],Al:['🥫','캔 알루미늄','가볍고 반짝반짝, 음료수 캔이 나야!'],K:['🍌','바나나 칼륨','바나나에 내가 많이 들어 있어!'],Ca:['🦴','튼튼 칼슘','뼈와 이를 튼튼하게 지켜!'],Fe:['🧲','자석 철','피 속에서 산소를 배달해!'],Cu:['🪙','동전 구리','전기가 아주 잘 통해!'],Zn:['🔋','건전지 아연','건전지 속에서 열심히 일해!']};
+function chrSvg(sym,px){const c=ELM[sym][3];return `<svg class="chr" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><rect x="3" y="3" width="18" height="16" fill="${c}" stroke="#1f1d1b" stroke-width="1.5"/><rect x="4" y="4" width="16" height="2" fill="#fff" opacity=".45"/><rect x="7" y="8" width="3" height="3" fill="#1f1d1b"/><rect x="14" y="8" width="3" height="3" fill="#1f1d1b"/><rect x="8" y="8" width="1" height="1" fill="#fff"/><rect x="15" y="8" width="1" height="1" fill="#fff"/><rect x="5" y="12" width="2" height="1" fill="#ff8a9a"/><rect x="17" y="12" width="2" height="1" fill="#ff8a9a"/><rect x="10" y="13" width="4" height="1" fill="#1f1d1b"/><rect x="11" y="14" width="2" height="1" fill="#1f1d1b"/><rect x="6" y="19" width="4" height="3" fill="#1f1d1b"/><rect x="14" y="19" width="4" height="3" fill="#1f1d1b"/></svg>`}
+function chrBox(sym,px,lab){return `<span class="chb">${chrSvg(sym,px)}<em>${ELC[sym][0]}</em><i>${sym}</i></span>${lab||''}`}
+const ELM=Object.fromEntries(EL.map(e=>[e[0],e])),METAL=['Na','Mg','Al','K','Ca','Fe','Cu','Zn'],MUNLOCK=8;
+// [이름, 원소 개수, 그림, 이야기, 미션(1) 또는 히든(0)]
+const MOL=[
+ ['물',{H:2,O:1},'💧','우리 몸의 절반 넘게 물이에요. 물이 없으면 사람도 동물도 식물도 살 수 없어요.',1],
+ ['산소 기체',{O:2},'🫁','숨을 들이마실 때 몸속으로 들어오는 기체예요. 불이 타는 데도 꼭 필요해요.',1],
+ ['수소 기체',{H:2},'🎈','세상에서 가장 가벼운 기체예요. 우주에 가장 많은 원소가 바로 수소예요.',1],
+ ['이산화 탄소',{C:1,O:2},'🫧','숨을 내쉴 때 나와요. 사이다의 뽀글뽀글 거품도 이 기체예요. 식물은 이걸 먹고 자라요.',1],
+ ['메테인',{C:1,H:4},'🐄','소가 트림할 때 많이 나와요. 가스레인지 파란 불꽃의 연료이기도 해요.',1],
+ ['질소 기체',{N:2},'🌍','공기의 거의 80%가 질소예요. 과자 봉지가 빵빵한 것도 질소를 넣어서예요.',1],
+ ['암모니아',{N:1,H:3},'🌾','코를 톡 쏘는 냄새가 나요. 식물을 잘 자라게 하는 비료를 만들 때 써요.',1],
+ ['염화 수소',{H:1,Cl:1},'🍽️','물에 녹으면 염산이 돼요. 우리 위 속에서 음식을 녹이는 위산에도 들어 있어요.',1],
+ ['오존',{O:3},'🛡️','하늘 높은 곳에서 햇빛 속 해로운 빛을 막아 주는 지구의 보호막이에요.',1],
+ ['과산화 수소',{H:2,O:2},'🩹','상처를 소독할 때 거품이 보글보글 올라오는 약이에요.',1],
+ ['에탄올',{C:2,H:6,O:1},'🧴','손 소독제의 주인공이에요. 금방 말라서 손이 시원하게 느껴져요.',1],
+ ['포도당',{C:6,H:12,O:6},'🍇','우리 몸과 뇌가 쓰는 에너지예요. 식물이 햇빛을 받아 만들어 내요.',1],
+ ['일산화 탄소',{C:1,O:1},'⚠️','색도 냄새도 없지만 아주 위험한 기체예요. 그래서 집에 경보기를 달아요.',0],
+ ['황화 수소',{H:2,S:1},'🥚','썩은 달걀 냄새가 나요. 온천에서 나는 독특한 냄새도 이 기체예요.',0],
+ ['폼산',{C:1,H:2,O:2},'🐜','개미산이라고도 불러요. 개미에게 물리면 따끔한 이유가 바로 이거예요.',0],
+ ['아세트산',{C:2,H:4,O:2},'🥗','식초의 새콤한 맛을 내는 분자예요.',0],
+ ['이산화 황',{S:1,O:2},'🌋','화산에서 뿜어져 나오는 매운 냄새의 기체예요.',0],
+ ['아이오딘',{I:2},'🟣','감자에 떨어뜨리면 보라색으로 변해요. 녹말을 찾는 탐정이에요.',0],
+ ['염소 기체',{Cl:2},'🏊','수영장 물을 깨끗하게 하는 소독약의 재료예요.',0],
+ ['인산',{H:3,P:1,O:4},'🥤','콜라의 톡 쏘는 새콤한 맛에 들어 있어요.',0],
+ ['요소',{C:1,H:4,N:2,O:1},'🌱','식물을 쑥쑥 키우는 비료로 써요. 처음으로 실험실에서 만든 생물 분자예요.',0],
+ ['이산화 질소',{N:1,O:2},'🚗','자동차 매연에 들어 있는 갈색 기체예요. 공기를 뿌옇게 만들어요.',0],
+ ['염화 나트륨',{Na:1,Cl:1},'🧂','바로 소금이에요! 바닷물이 짠 이유가 이 분자 때문이에요.',1],
+ ['산화 철',{Fe:2,O:3},'🔩','철이 비를 맞아 녹슬면 생기는 빨간 녹이에요.',1],
+ ['탄산 칼슘',{Ca:1,C:1,O:3},'🐚','조개껍데기, 달걀 껍데기, 분필이 모두 이걸로 되어 있어요.',1],
+ ['산화 마그네슘',{Mg:1,O:1},'🎆','마그네슘이 탈 때 눈부신 하얀 빛과 함께 생기는 가루예요.',1],
+ ['탄산수소 나트륨',{Na:1,H:1,C:1,O:3},'🍞','베이킹 소다예요! 빵과 쿠키를 폭신하게 부풀려 줘요.',1],
+ ['산화 알루미늄',{Al:2,O:3},'💎','루비와 사파이어의 몸이에요. 색만 다르고 같은 분자예요.',1],
+ ['산화 구리',{Cu:1,O:1},'⚫','구리를 불에 달구면 표면에 생기는 검은 가루예요.',0],
+ ['황산 구리',{Cu:1,S:1,O:4},'🔷','물에 녹이면 바다처럼 파란색이 되고, 예쁜 파란 결정이 자라요.',0],
+ ['염화 칼륨',{K:1,Cl:1},'🧂','소금 대신 쓰는 저염 소금에 들어 있어요.',0],
+ ['산화 아연',{Zn:1,O:1},'🧴','선크림 속에서 햇빛을 튕겨 내 피부를 지켜 줘요.',0],
+ ['수산화 나트륨',{Na:1,O:1,H:1},'🧼','비누를 만들 때 써요. 아주 강해서 어른만 다뤄야 해요.',0],
+ ['황화 철',{Fe:1,S:1},'🪨','철과 황을 함께 뜨겁게 하면 생기는 검은 돌이에요.',0],
+ ['염화 칼슘',{Ca:1,Cl:2},'❄️','눈 오는 날 길에 뿌려서 얼음을 녹여요.',0],
+ ['황화 아연',{Zn:1,S:1},'✨','어두운 곳에서 은은하게 빛나는 야광 물질에 쓰였어요.',0],
+ ['염화 마그네슘',{Mg:1,Cl:2},'🫘','콩물을 두부로 굳히는 간수에 들어 있어요.',0]
+];
+const SUBN='₀₁₂₃₄₅₆₇₈₉';const sub=n=>n>1?String(n).split('').map(d=>SUBN[d]).join(''):'';
+const fml=c=>Object.keys(c).map(k=>k+sub(c[k])).join('');
+const cnts=c=>Object.keys(c).map(k=>`${ELM[k][1]} ${c[k]}개`).join(' · ');
+const sameC=(a,b)=>{const ka=Object.keys(a).filter(k=>a[k]>0),kb=Object.keys(b).filter(k=>b[k]>0);return ka.length===kb.length&&ka.every(k=>a[k]===b[k])};
+let CH={found:[],mi:0};try{CH=Object.assign(CH,JSON.parse(localStorage.getItem('sj-chem')||'{}'))}catch(e){}
+const chSave=()=>{try{localStorage.setItem('sj-chem',JSON.stringify(CH))}catch(e){}};
+const metalOn=()=>CH.found.length>=MUNLOCK;
+let alTab=0,alBag={},alDone=null,alX='',alMi=null;
+const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28>0:/[013678]$/.test(w)};const jo=(w,a,b)=>w+(bat(w)?a:b);
+function elOk(sym){return !METAL.includes(sym)||metalOn()}
+function missions(){return MOL.map((m,i)=>i).filter(i=>MOL[i][4]&&Object.keys(MOL[i][1]).every(elOk))}
+function curMis(){const ms=missions();const left=ms.filter(i=>!CH.found.includes(i));return left.length?left[0]:ms[CH.mi%ms.length]}
+function chFound(i){if(CH.found.includes(i))return false;CH.found.push(i);chSave();
+ const n=CH.found.length;let x='';if(n%5===0){STO.dia=(STO.dia||0)+1;stoSave();x=` 발견 ${n}개 보상: 다이아 1개 → 창고!`;toast('원소 연구소 보상: 다이아 1개')}
+ if(n===MUNLOCK)x+=' 🔓 금속 원소 8종이 열렸어요!';[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.1),k*90));return x||true}
+function storyCard(i,extra){const [n,c,em,st]=MOL[i];return `<div class="alst"><div class="alpic">${em}</div><div><b>${n} · ${fml(c)}</b><p>${st}</p><span class="muted">${cnts(c)}</span>${extra?`<div class="alx">${extra}</div>`:''}</div></div>`}
+function alRender(){const P=$('alpane');if(!P)return;[0,1,2,3].forEach(k=>$('alt'+k).classList.toggle('on',alTab===k));
+ $('alt2').textContent=`📖 도감 ${CH.found.length}/${MOL.length}`;
+ if(alTab===0){if(alMi==null)alMi=curMis();const i=alMi,[n,c,em]=MOL[i],done=alDone===i;
+  P.innerHTML=`<div class="almis"><div class="alname">${done?em:'❓'} <b>${n}</b> 만들기</div><div class="almeet">${Object.keys(c).map(k=>`<div class="alc">${chrBox(k,52)}<b>${ELM[k][1]} ×${c[k]}</b></div>`).join('<span class="alpl">+</span>')}<span class="alpl">=</span><div class="alc"><span class="alres">${done?em:'❓'}</span><b>${done?n:'?'}</b></div></div><div class="muted" style="text-align:center">${(()=>{const ks=Object.keys(c);return ks.map((k,j)=>`${ELM[k][1]} ${c[k]}개`+(j<ks.length-1?(j===ks.length-2?'와':','):'')).join(' ')})()}${Object.keys(c).length>1?'가':'가'} 만나면?</div><div class="alchips">${Object.keys(c).map(k=>`<span class="${(alBag[k]||0)>=c[k]?'full':''}"><i style="background:${ELM[k][3]}"></i>${k} ${Math.min(alBag[k]||0,c[k])}/${c[k]}</span>`).join('')}</div>
+   <div class="brow"><button id="alre">한 번 더</button>${done?'<button id="alnx" class="go">다음 분자 ▶</button>':''}</div>${done?storyCard(i,alX):`<div class="alm" id="alm">아래 원소를 눌러 모아요</div>`}</div>`}
+ else if(alTab===1){const ks=Object.keys(alBag).filter(k=>alBag[k]>0);
+  P.innerHTML=`<div class="alflask"><div class="alfl">🧪</div><div class="alchips">${ks.length?ks.map(k=>`<button data-rm="${k}"><i style="background:${ELM[k][3]}"></i>${k} ×${alBag[k]}</button>`).join(''):'<span class="muted">원소를 눌러 플라스크에 넣어요 (넣은 것을 누르면 빼요)</span>'}</div>
+   <div class="brow"><button id="almix" class="go"${ks.length?'':' disabled'}>⚗️ 섞기</button><button id="alre">비우기</button><button id="alhint">💎 히든 힌트</button></div><div class="alm" id="alm">${alDone&&alDone.free!=null?'':'숨은 분자 '+MOL.filter((m,i)=>!m[4]&&!CH.found.includes(i)).length+'개가 기다려요!'}</div>${alDone&&alDone.free!=null?storyCard(alDone.free,alDone.x):''}</div>`}
+ else if(alTab===3){P.innerHTML='<div class="alchr">'+EL.map(([s,n])=>`<div class="${elOk(s)?'':'lk'}">${chrBox(s,56)}<div><b>${n} · ${ELC[s][1]}</b><p>${elOk(s)?'“'+ELC[s][2]+'”':`🔒 분자 ${MUNLOCK}개를 발견하면 만나요`}</p></div></div>`).join('')+'</div>'}
+ else{P.innerHTML='<div class="aldex">'+MOL.map((m,i)=>CH.found.includes(i)?`<button data-dex="${i}"><span>${m[2]}</span><b>${m[0]}</b><small>${fml(m[1])}</small></button>`:`<button disabled><span>❔</span><b>${m[4]?'미션':'히든'}</b><small>???</small></button>`).join('')+'</div><div id="aldexv"></div>'}
+ $('alel').innerHTML=(alTab>=2?'':`<div class="alhd">기본 원소 8종</div><div class="alels">${EL.slice(0,8).map(elBtn).join('')}</div><div class="alhd">금속 원소 8종 ${metalOn()?'':`🔒 분자 ${MUNLOCK}개를 발견하면 열려요 (지금 ${CH.found.length}개)`}</div><div class="alels">${EL.slice(8).map(elBtn).join('')}</div>`)}
+function elBtn([s,n,z,c]){const ok=elOk(s);return `<button data-el="${s}"${ok?'':' disabled'}><small>${z}</small>${chrBox(s,40)}${n}</button>`}
+document.addEventListener('click',e=>{if(!$('al'))return;const t=e.target;
+ const eb=t.closest('[data-el]');if(eb){const k=eb.dataset.el;
+  if(alTab===0){if(alMi==null)alMi=curMis();const i=alMi,c=MOL[i][1];if(alDone===i)return;
+   if(!c[k]){$('alm').textContent=`${jo(ELM[k][1],'은','는')} ${MOL[i][0]}에 필요 없어요. 다른 원소를 골라요`;beep(160,.1);return}
+   if((alBag[k]||0)>=c[k]){$('alm').textContent=`${jo(ELM[k][1],'은','는')} 이미 다 모았어요!`;beep(200,.08);return}
+   alBag[k]=(alBag[k]||0)+1;beep(420+(alBag[k]*60),.05);
+   if(sameC(alBag,c)){const x=chFound(i);alDone=i;alX=x===false?'이미 도감에 있는 분자예요.':'도감에 등록했어요!'+(x===true?'':x);alRender();return}
+   alRender();return}
+  if(alTab===1){if(Object.values(alBag).reduce((a,b)=>a+b,0)>=24){$('alm').textContent='플라스크가 꽉 찼어요!';return}alBag[k]=(alBag[k]||0)+1;alDone=null;beep(420,.05);alRender();return}}
+ const rm=t.closest('[data-rm]');if(rm){const k=rm.dataset.rm;alBag[k]--;if(alBag[k]<=0)delete alBag[k];alRender();return}
+ if(t.id==='alre'){alBag={};alDone=null;alRender();return}
+ if(t.id==='alnx'){CH.mi=(CH.mi||0)+1;chSave();alBag={};alDone=null;alMi=null;alRender();return}
+ if(t.id==='almix'){const i=MOL.findIndex(m=>sameC(alBag,m[1]));
+  if(i<0){beep(160,.12);$('alm').textContent=`${fml(alBag)}… 부글부글, 하지만 아무것도 생기지 않았어요. 개수를 바꿔 봐요!`;return}
+  const x=chFound(i);alDone={free:i,x:x===false?'이미 도감에 있는 분자예요.':(MOL[i][4]?'':'💎 히든 분자 발견! ')+'도감에 등록했어요!'+(x===true?'':x)};alBag={};alRender();return}
+ if(t.id==='alhint'){const h=MOL.map((m,i)=>i).filter(i=>!MOL[i][4]&&!CH.found.includes(i)&&Object.keys(MOL[i][1]).every(elOk));
+  $('alm').textContent=h.length?(()=>{const m=MOL[h[Math.floor(Math.random()*h.length)]];return `💡 ${m[2]} ${m[0]}: ${(()=>{const w=Object.keys(m[1]).map(k=>ELM[k][1]);return w.join(', ')+(bat(w[w.length-1])?'을':'를')})()} 섞어 봐요. 개수는 직접 찾아요!`})():metalOn()?'히든 분자를 모두 찾았어요!':'금속 원소가 열리면 히든 분자가 더 생겨요!';return}
+ const dx=t.closest('[data-dex]');if(dx){$('aldexv').innerHTML=storyCard(+dx.dataset.dex);return}
+ const tb=t.closest('.altab button');if(tb){alTab=+tb.id.slice(3);alBag={};alDone=null;alMi=null;alRender()}
+});
+alRender();
 
 render();
 $('snd').textContent=snd?'소리 끄기':'소리 켜기';
