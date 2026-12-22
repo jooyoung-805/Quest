@@ -110,7 +110,11 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .alels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .alels button{display:flex;flex-direction:column;align-items:center;position:relative;font-family:Jua,sans-serif;font-size:14px;padding:6px 2px;min-height:76px}
 .alels button small{position:absolute;left:5px;top:3px;font-size:11px}.alels button span{width:38px;height:38px;border-radius:50%;border:2px solid #1f1d1b;display:grid;place-items:center;font-size:17px;margin-bottom:2px}
-.alels button:disabled{opacity:.35}
+.alels button:disabled{opacity:.35}.alels .elc{position:absolute;right:4px;top:2px;font-size:12px;font-family:Jua,sans-serif}
+.algd{display:flex;gap:8px;align-items:center;margin:6px 0}.algc{flex:none}.algm{font-size:44px}.albub{flex:1;background:#fff8e6;color:#1f1d1b;border:3px solid var(--line);border-radius:14px;padding:8px 12px;font-family:Jua,sans-serif;font-size:17px}.albub small{font-size:14px;color:#2f80ed}.albub .muted{font-family:inherit;font-size:13px;color:#6b5a48}
+.alore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#6b4422;padding:8px;border:3px solid #3a2a1a}.alore button{padding:0;border:0;background:none;box-shadow:none;min-height:0}.oreb{width:100%;height:auto;display:block;shape-rendering:crispEdges}.alore button.hit{animation:chit .15s}
+.alcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}.alcards button{display:flex;flex-direction:column;align-items:center;color:#1f1d1b;border:3px solid #1f1d1b;border-radius:10px;padding:4px;font-family:Jua,sans-serif}.alcards b{font-size:22px;line-height:1}.alcards small{font-size:12px}.alcards button.on{outline:4px solid #2f80ed}.alcards button.pop{animation:cpop .4s}
+.almk{display:grid;gap:6px;margin-top:8px}.almk button{display:flex;gap:8px;align-items:center;background:#fff8e6!important;color:#1f1d1b!important;font-family:Jua,sans-serif;text-align:left}.almk small{display:block;font-size:12px;color:#6b5a48}.almk .chb{width:auto;height:auto;border:0;background:none}
 .chb{position:relative;display:inline-block;line-height:0}.chb em{position:absolute;right:-6px;top:-6px;font-style:normal;font-size:15px;line-height:1}.chb i{position:absolute;left:0;right:0;bottom:24%;text-align:center;font-style:normal;font-family:Jua,sans-serif;font-size:11px;line-height:1;color:#1f1d1b;display:none}
 .chr{shape-rendering:crispEdges;display:block}
 .alels .chb{width:auto;height:auto;border:0;border-radius:0;background:none;margin-bottom:2px;display:inline-block}
@@ -341,8 +345,8 @@ body{zoom:var(--z,1)}
   </section>
   <section class="card px al" id="al">
    <h2>🧪 원소 연구소</h2>
-   <p class="muted">원소를 필요한 개수만큼 모아 분자를 만들어요. 자유 모드에서는 마음대로 섞어서 숨은 분자를 찾아요. 분자를 5개 발견할 때마다 다이아 1개를 창고에 넣어 줘요.</p>
-   <div class="altab"><button id="alt0" class="on">🎯 분자 만들기</button><button id="alt1">🧪 자유 모드</button><button id="alt2">📖 도감</button><button id="alt3">👾 원소 캐릭터</button></div>
+   <p class="muted">광석을 두드려 캐면 원소 카드가 나와요. 모은 원소 카드로 분자를 만들어요. 자유 모드에서는 마음대로 섞어서 숨은 분자를 찾아요. 분자를 5개 발견할 때마다 다이아 1개를 창고에 넣어 줘요.</p>
+   <div class="altab"><button id="alt4" class="on">⛏ 광석 캐기</button><button id="alt0">🎯 분자 만들기</button><button id="alt1">🧪 자유 모드</button><button id="alt2">📖 도감</button><button id="alt3">👾 원소 캐릭터</button></div>
    <div id="alpane"></div>
    <div id="alel"></div>
   </section>
@@ -1188,8 +1192,24 @@ const cnts=c=>Object.keys(c).map(k=>`${ELM[k][1]} ${c[k]}개`).join(' · ');
 const sameC=(a,b)=>{const ka=Object.keys(a).filter(k=>a[k]>0),kb=Object.keys(b).filter(k=>b[k]>0);return ka.length===kb.length&&ka.every(k=>a[k]===b[k])};
 let CH={found:[],mi:0};try{CH=Object.assign(CH,JSON.parse(localStorage.getItem('sj-chem')||'{}'))}catch(e){}
 const chSave=()=>{try{localStorage.setItem('sj-chem',JSON.stringify(CH))}catch(e){}};
+if(!CH.at){CH.at={H:4,O:2,C:1};}// 처음 시작용 원소 카드
+const ENG={H:'Hydrogen',C:'Carbon',N:'Nitrogen',O:'Oxygen',P:'Phosphorus',S:'Sulfur',Cl:'Chlorine',I:'Iodine',Na:'Sodium',Mg:'Magnesium',Al:'Aluminium',K:'Potassium',Ca:'Calcium',Fe:'Iron',Cu:'Copper',Zn:'Zinc'};
+const SHELL={H:[1],C:[2,4],N:[2,5],O:[2,6],P:[2,8,5],S:[2,8,6],Cl:[2,8,7],I:[2,8,18,18,7],Na:[2,8,1],Mg:[2,8,2],Al:[2,8,3],K:[2,8,8,1],Ca:[2,8,8,2],Fe:[2,8,14,2],Cu:[2,8,18,1],Zn:[2,8,18,2]};
+const OREMAX=20,OREW={H:6,O:5,C:4,N:3,Cl:2,S:2,P:1,I:1,Na:1.5,Mg:1.5,Al:1.5,K:1.5,Ca:1.5,Fe:1.5,Cu:1.5,Zn:1.5};
+function bohr(sym,px){const sh=SHELL[sym],R=34;let o=`<svg class="bohr" viewBox="0 0 ${R*2} ${R*2}" width="${px}" height="${px}" aria-hidden="true"><circle cx="${R}" cy="${R}" r="5" fill="#ffcf3a" stroke="#1f1d1b" stroke-width="1"/>`;
+ sh.forEach((n,k)=>{const r=9+k*6;o+=`<circle cx="${R}" cy="${R}" r="${r}" fill="none" stroke="#8a7a68" stroke-width=".8"/>`;for(let j=0;j<n;j++){const a=j/n*Math.PI*2+k*.5;o+=`<circle cx="${(R+r*Math.cos(a)).toFixed(1)}" cy="${(R+r*Math.sin(a)).toFixed(1)}" r="1.9" fill="#fff" stroke="#1f1d1b" stroke-width=".6"/>`}});return o+'</svg>'}
+function oreDay(){const t=key(new Date());if(!CH.ore||CH.ore.day!==t)CH.ore={day:t,n:0,b:[]};const o=CH.ore;for(let i=0;i<12;i++)if(!o.b[i])o.b[i]={el:orePick(),h:0};return o}
+function orePick(){const ks=Object.keys(OREW).filter(elOk),tot=ks.reduce((a,k)=>a+OREW[k],0);let r=Math.random()*tot;for(const k of ks){r-=OREW[k];if(r<=0)return k}return 'H'}
+function oreSvg(b){const c=ELM[b.el][3];let o='<svg viewBox="0 0 16 16" class="oreb" aria-hidden="true"><rect width="16" height="16" fill="#8a8a8a"/><rect x="0" y="0" width="16" height="2" fill="#a5a5a5"/><rect x="0" y="14" width="16" height="2" fill="#6e6e6e"/><rect x="2" y="5" width="2" height="2" fill="#6e6e6e"/><rect x="11" y="10" width="3" height="2" fill="#6e6e6e"/>';
+ [[3,3],[9,4],[6,8],[12,6],[4,11],[9,12]].forEach(([x,y])=>o+=`<rect x="${x}" y="${y}" width="2" height="2" fill="${c}"/><rect x="${x}" y="${y}" width="1" height="1" fill="#fff" opacity=".6"/>`);
+ if(b.h>=1)o+='<rect x="7" y="1" width="1" height="5" fill="#1f1d1b"/><rect x="6" y="6" width="1" height="3" fill="#1f1d1b"/>';
+ if(b.h>=2)o+='<rect x="8" y="8" width="4" height="1" fill="#1f1d1b"/><rect x="2" y="9" width="4" height="1" fill="#1f1d1b"/><rect x="12" y="9" width="1" height="4" fill="#1f1d1b"/>';
+ return o+'</svg>'}
+let alSay=null,alPickEl=null;
+function alRefund(){for(const k in alBag)CH.at[k]=(CH.at[k]||0)+alBag[k];alBag={};chSave()}
+function makeable(){return MOL.map((m,i)=>i).filter(i=>Object.keys(MOL[i][1]).every(k=>elOk(k)&&(CH.at[k]||0)>=MOL[i][1][k]))}
 const metalOn=()=>CH.found.length>=MUNLOCK;
-let alTab=0,alBag={},alDone=null,alX='',alMi=null;
+let alTab=4,alBag={},alDone=null,alX='',alMi=null;
 const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28>0:/[013678]$/.test(w)};const jo=(w,a,b)=>w+(bat(w)?a:b);
 function elOk(sym){return !METAL.includes(sym)||metalOn()}
 function missions(){return MOL.map((m,i)=>i).filter(i=>MOL[i][4]&&Object.keys(MOL[i][1]).every(elOk))}
@@ -1198,7 +1218,18 @@ function chFound(i){if(CH.found.includes(i))return false;CH.found.push(i);chSave
  const n=CH.found.length;let x='';if(n%5===0){STO.dia=(STO.dia||0)+1;stoSave();x=` 발견 ${n}개 보상: 다이아 1개 → 창고!`;toast('원소 연구소 보상: 다이아 1개')}
  if(n===MUNLOCK)x+=' 🔓 금속 원소 8종이 열렸어요!';[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.1),k*90));return x||true}
 function storyCard(i,extra){const [n,c,em,st]=MOL[i];return `<div class="alst"><div class="alpic">${molBox(i,64)}<small>${MNICK[n]||''}</small></div><div><b>${n} · ${fml(c)}</b><p>${st}</p><span class="muted">${cnts(c)}</span>${extra?`<div class="alx">${extra}</div>`:''}</div></div>`}
-function alRender(){const P=$('alpane');if(!P)return;[0,1,2,3].forEach(k=>$('alt'+k).classList.toggle('on',alTab===k));
+function alRender(){const P=$('alpane');if(!P)return;[0,1,2,3,4].forEach(k=>$('alt'+k).classList.toggle('on',alTab===k));
+ if(alTab===4){const o=oreDay(),left=OREMAX-o.n,cards=EL.filter(e=>(CH.at[e[0]]||0)>0),sk=alSay||(cards.length?null:'H');
+  const say=alSay?`${jo(ELM[alSay][1],'은','는')} ${ELM[alSay][2]}번! <small>(${ENG[alSay]})</small><br><span class="muted">${ELC[alSay][2]}</span>`:'광석을 세 번 두드리면 원소 카드가 나와! 반짝이 색을 잘 봐.';
+  const mk=alPickEl?makeable().filter(i=>MOL[i][1][alPickEl]&&(MOL[i][4]||CH.found.includes(i))):[];
+  P.innerHTML=`<div class="algd"><div class="algc">${alSay?chrBox(alSay,56):'<span class="algm">⛏️</span>'}</div><div class="albub">${say}</div></div>
+   <div class="alhd">⛏ 광석을 두드려 캐 봐! (${o.n}/${OREMAX})</div>
+   ${left>0?`<div class="alore">${o.b.map((b,i)=>`<button data-ore="${i}" aria-label="광석 ${i+1}">${oreSvg(b)}</button>`).join('')}</div>`:'<div class="alm">오늘 광석은 다 캤어요! 내일 또 캐요. 모은 카드로 분자를 만들어 봐요.</div>'}
+   <div class="alhd">🃏 내 원소 카드 <span class="muted">(카드를 눌러서 뭘 만들지 골라 봐!)</span></div>
+   <div class="alcards">${cards.length?cards.map(([k,n])=>`<button data-card="${k}" class="${alPickEl===k?'on':''}" style="background:${ELM[k][3]}">${bohr(k,64)}<b>${k}</b><small>${n} ×${CH.at[k]}</small></button>`).join(''):'<span class="muted">아직 카드가 없어요. 광석을 캐 봐요!</span>'}</div>
+   ${alPickEl?`<div class="almk">${mk.length?mk.map(i=>`<button data-mk="${i}">${molBox(i,32,!CH.found.includes(i))}<span>${CH.found.includes(i)?MOL[i][0]:'??? 분자'}<small>${fml(MOL[i][1])}</small></span></button>`).join(''):`<span class="muted">${ELM[alPickEl][1]} 카드로 지금 만들 수 있는 분자가 없어요. 카드를 더 모아요!</span>`}</div>`:''}
+   ${alDone&&alDone.mk!=null?storyCard(alDone.mk,alDone.x):''}`;
+  $('alel').innerHTML='';return}
  $('alt2').textContent=`📖 도감 ${CH.found.length}/${MOL.length}`;
  if(alTab===0){if(alMi==null)alMi=curMis();const i=alMi,[n,c,em]=MOL[i],done=alDone===i;
   P.innerHTML=`<div class="almis"><div class="alname">${done?em:'❓'} <b>${n}</b> 만들기</div><div class="almeet">${Object.keys(c).map(k=>`<div class="alc">${chrBox(k,52)}<b>${ELM[k][1]} ×${c[k]}</b></div>`).join('<span class="alpl">+</span>')}<span class="alpl">=</span><div class="alc"><span class="alres">${molBox(i,52,!done)}</span><b>${done?MNICK[n]||n:'?'}</b></div></div><div class="muted" style="text-align:center">${(()=>{const ks=Object.keys(c);return ks.map((k,j)=>`${ELM[k][1]} ${c[k]}개`+(j<ks.length-1?(j===ks.length-2?'와':','):'')).join(' ')})()}${Object.keys(c).length>1?'가':'가'} 만나면?</div><div class="alchips">${Object.keys(c).map(k=>`<span class="${(alBag[k]||0)>=c[k]?'full':''}"><i style="background:${ELM[k][3]}"></i>${k} ${Math.min(alBag[k]||0,c[k])}/${c[k]}</span>`).join('')}</div>
@@ -1209,26 +1240,34 @@ function alRender(){const P=$('alpane');if(!P)return;[0,1,2,3].forEach(k=>$('alt
  else if(alTab===3){P.innerHTML='<div class="alchr">'+EL.map(([s,n])=>`<div class="${elOk(s)?'':'lk'}">${chrBox(s,56)}<div><b>${n} · ${ELC[s][1]}</b><p>${elOk(s)?'“'+ELC[s][2]+'”':`🔒 분자 ${MUNLOCK}개를 발견하면 만나요`}</p></div></div>`).join('')+'</div>'}
  else{P.innerHTML='<div class="aldex">'+MOL.map((m,i)=>CH.found.includes(i)?`<button data-dex="${i}">${molBox(i,44)}<small class="nk">${MNICK[m[0]]||''}</small><b>${m[0]}</b><small>${fml(m[1])}</small></button>`:`<button disabled>${molBox(i,44,1)}<b>${m[4]?'미션':'히든'}</b><small>???</small></button>`).join('')+'</div><div id="aldexv"></div>'}
  $('alel').innerHTML=(alTab>=2?'':`<div class="alhd">기본 원소 8종</div><div class="alels">${EL.slice(0,8).map(elBtn).join('')}</div><div class="alhd">금속 원소 8종 ${metalOn()?'':`🔒 분자 ${MUNLOCK}개를 발견하면 열려요 (지금 ${CH.found.length}개)`}</div><div class="alels">${EL.slice(8).map(elBtn).join('')}</div>`)}
-function elBtn([s,n,z,c]){const ok=elOk(s);return `<button data-el="${s}"${ok?'':' disabled'}><small>${z}</small>${chrBox(s,40)}${n}</button>`}
+function elBtn([s,n,z,c]){const ok=elOk(s),have=CH.at[s]||0;return `<button data-el="${s}"${ok&&have>0?'':' disabled'}><small>${z}</small><b class="elc">×${have}</b>${chrBox(s,40)}${n}</button>`}
 document.addEventListener('click',e=>{if(!$('al'))return;const t=e.target;
  const eb=t.closest('[data-el]');if(eb){const k=eb.dataset.el;
   if(alTab===0){if(alMi==null)alMi=curMis();const i=alMi,c=MOL[i][1];if(alDone===i)return;
    if(!c[k]){$('alm').textContent=`${jo(ELM[k][1],'은','는')} ${MOL[i][0]}에 필요 없어요. 다른 원소를 골라요`;beep(160,.1);return}
    if((alBag[k]||0)>=c[k]){$('alm').textContent=`${jo(ELM[k][1],'은','는')} 이미 다 모았어요!`;beep(200,.08);return}
+   if(!(CH.at[k]>0)){$('alm').textContent=`${ELM[k][1]} 카드가 없어요! ⛏ 광석 캐기에서 캐 와요`;return}CH.at[k]--;chSave();
    alBag[k]=(alBag[k]||0)+1;beep(420+(alBag[k]*60),.05);
    if(sameC(alBag,c)){const x=chFound(i);alDone=i;alX=x===false?'이미 도감에 있는 분자예요.':'도감에 등록했어요!'+(x===true?'':x);alRender();return}
    alRender();return}
-  if(alTab===1){if(Object.values(alBag).reduce((a,b)=>a+b,0)>=24){$('alm').textContent='플라스크가 꽉 찼어요!';return}alBag[k]=(alBag[k]||0)+1;alDone=null;beep(420,.05);alRender();return}}
- const rm=t.closest('[data-rm]');if(rm){const k=rm.dataset.rm;alBag[k]--;if(alBag[k]<=0)delete alBag[k];alRender();return}
- if(t.id==='alre'){alBag={};alDone=null;alRender();return}
+  if(alTab===1){if(Object.values(alBag).reduce((a,b)=>a+b,0)>=24){$('alm').textContent='플라스크가 꽉 찼어요!';return}if(!(CH.at[k]>0))return;CH.at[k]--;chSave();alBag[k]=(alBag[k]||0)+1;alDone=null;beep(420,.05);alRender();return}}
+ const rm=t.closest('[data-rm]');if(rm){const k=rm.dataset.rm;alBag[k]--;CH.at[k]=(CH.at[k]||0)+1;chSave();if(alBag[k]<=0)delete alBag[k];alRender();return}
+ if(t.id==='alre'){if(!(alTab===0&&alDone===alMi))alRefund();else alBag={};alDone=null;alRender();return}
  if(t.id==='alnx'){CH.mi=(CH.mi||0)+1;chSave();alBag={};alDone=null;alMi=null;alRender();return}
  if(t.id==='almix'){const i=MOL.findIndex(m=>sameC(alBag,m[1]));
   if(i<0){beep(160,.12);$('alm').textContent=`${fml(alBag)}… 부글부글, 하지만 아무것도 생기지 않았어요. 개수를 바꿔 봐요!`;return}
   const x=chFound(i);alDone={free:i,x:x===false?'이미 도감에 있는 분자예요.':(MOL[i][4]?'':'💎 히든 분자 발견! ')+'도감에 등록했어요!'+(x===true?'':x)};alBag={};alRender();return}
  if(t.id==='alhint'){const h=MOL.map((m,i)=>i).filter(i=>!MOL[i][4]&&!CH.found.includes(i)&&Object.keys(MOL[i][1]).every(elOk));
   $('alm').textContent=h.length?(()=>{const m=MOL[h[Math.floor(Math.random()*h.length)]];return `💡 ${m[2]} ${m[0]}: ${(()=>{const w=Object.keys(m[1]).map(k=>ELM[k][1]);return w.join(', ')+(bat(w[w.length-1])?'을':'를')})()} 섞어 봐요. 개수는 직접 찾아요!`})():metalOn()?'히든 분자를 모두 찾았어요!':'금속 원소가 열리면 히든 분자가 더 생겨요!';return}
+ const ob=t.closest('[data-ore]');if(ob){const o=oreDay();if(o.n>=OREMAX)return;const i=+ob.dataset.ore,b=o.b[i];b.h++;
+  if(b.h<3){beep(160+b.h*40,.05);ob.innerHTML=oreSvg(b);ob.classList.remove('hit');void ob.offsetWidth;ob.classList.add('hit');chSave();return}
+  const el=b.el;CH.at[el]=(CH.at[el]||0)+1;o.n++;o.b[i]={el:orePick(),h:0};chSave();alSay=el;alPickEl=null;alDone=null;
+  [660,880,1175].forEach((f,j)=>setTimeout(()=>beep(f,.07),j*70));alRender();const nb=$('alpane').querySelector(`[data-card="${el}"]`);if(nb)nb.classList.add('pop');return}
+ const cd=t.closest('[data-card]');if(cd){const k=cd.dataset.card;alSay=k;alPickEl=alPickEl===k?null:k;alDone=null;beep(520,.05);alRender();return}
+ const mkb=t.closest('[data-mk]');if(mkb){const i=+mkb.dataset.mk,c=MOL[i][1];if(!Object.keys(c).every(k=>(CH.at[k]||0)>=c[k]))return;for(const k in c)CH.at[k]-=c[k];chSave();
+  const x=chFound(i);alDone={mk:i,x:x===false?'만들었어요! (이미 도감에 있는 분자)':(MOL[i][4]?'💎 히든 분자 발견! ':'')+'도감에 등록했어요!'+(x===true?'':x)};alPickEl=null;alRender();return}
  const dx=t.closest('[data-dex]');if(dx){$('aldexv').innerHTML=storyCard(+dx.dataset.dex);return}
- const tb=t.closest('.altab button');if(tb){alTab=+tb.id.slice(3);alBag={};alDone=null;alMi=null;alRender()}
+ const tb=t.closest('.altab button');if(tb){if(!(alTab===0&&alDone===alMi))alRefund();else alBag={};alTab=+tb.id.slice(3);alDone=null;alMi=null;alSay=null;alPickEl=null;alRender()}
 });
 alRender();
 
