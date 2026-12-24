@@ -184,6 +184,7 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .wgq .em{font-size:64px;line-height:1.1}.wgq .ko{font-family:Jua,sans-serif;font-size:24px}
 .wgc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .wgc button{font-family:Jua,sans-serif;font-size:22px;min-height:56px}
+.nvq{font-family:Jua,sans-serif;font-size:20px;line-height:1.5;margin:6px 0}.wgc.long{grid-template-columns:1fr}.wgc.long button{font-size:16px;text-align:left;padding:8px 12px}
 .wgc button.ok{background:var(--grass);color:#fff}.wgc button.no{background:#c43c3c;color:#fff}
 #wgm{min-height:1.5em;margin-top:8px;text-align:center}
 .q li.on{display:none}.showdone .q li.on{display:grid}.q li.on.jd{display:grid;animation:gone 1s forwards}
@@ -352,8 +353,8 @@ body{zoom:var(--z,1)}
   </section>
   <section class="card px wg" id="wg">
    <h2>단어 광산</h2>
-   <p class="muted">5문제 중 4개 이상 맞히면 하루에 한 번 경험치를 받아요. 영어 +10, 한글 +10.</p>
-   <div class="brow"><button id="wge">🔤 영어 단어</button><button id="wgk">가 한글 맞춤법</button></div>
+   <p class="muted">5문제 중 4개 이상 맞히면 하루에 한 번 경험치를 받아요. 영어 +10, 한글 +10, 논술 어휘 +10.</p>
+   <div class="brow"><button id="wge">🔤 영어 단어</button><button id="wgk">가 한글 맞춤법</button><button id="wgv">📚 논술 어휘</button></div>
    <div id="wgb" hidden>
     <div class="wgh"><span id="wgn"></span><span id="wgs"></span></div>
     <div id="wgq" class="wgq"></div>
@@ -439,14 +440,14 @@ const Q={
  read:['책 30분 읽고 엄마에게 이야기하기',20,'35분'],chore:['집안일 하나',10,''],
  w1:['쓰기: 낱말로 문장 5개 만들기',15,'20분'],w2:['쓰기: 받아쓰기 10문장',15,'20분'],w3:['쓰기: 독서록',15,'20분'],
  p1:['수학: 구구단·곱셈 복습',15,'20분'],p2:['EBS 인물 한국사 1편 보고 인물 소개하기',15,'20분'],p3:['EBS 과학땡큐 1편 보고 설명하기',15,'20분'],p4:['수학: 시계·길이 복습, 분수 맛보기',15,'20분'],
- en:['영어 숙제 끝내기',20,'30분'],ns:['논술 숙제 끝내기',20,''],
+ en:['영어 숙제 끝내기',20,'30분'],nv:['논술 어휘 복습 4개 이상',10,'단어 광산'],ns:['논술 숙제 끝내기',20,''],
  gum:['아빠와 검도',10,'저녁 8시'],tkd:['태권도',10,'오후 2:00~2:50'],tkd7:['태권도',10,'저녁 7시'],non:['논술 수업 다녀오기',10,'4:40'],
  ebs:['내가 고른 EBS 강의 1편',15,'토요일'],boss:['주간 보스: 복습 퀴즈',30,'엄마가 문제 내기'],talk:['책 소개 발표 3분',20,''],
  next:['다음 주 계획 세우고 토요일 강의 고르기',30,'10분'],rest:['푹 쉬기 (못 한 것 보충해도 OK)',10,'']
 };
 // 퀘스트마다 캐는 광물
 const M={mush:['버섯','#c43c3c'],dirt:['흙','#8b5a2b'],egg:['달걀','#f4ead6'],wool:['양털','#f4f1ea'],wood:['나무','#a0703c'],stone:['돌','#8a8a8a'],coal:['석탄','#2b2b2b'],iron:['철','#e2c4a8'],gold:['금','#ffcf3a'],book:['책','#8b3a3a'],apple:['사과','#e04848'],emer:['에메랄드','#3ddc6b'],dia:['다이아몬드','#4ee6d6']};
-const MAT={eg:'gold',kg:'coal',bed:'wool',wash:'wool',dress:'wool',plan:'wood',check:'wood',next:'wood',rest:'wood',read:'book',talk:'book',w1:'coal',w2:'coal',w3:'coal',ns:'coal',non:'coal',p1:'iron',p2:'iron',p3:'iron',p4:'iron',ebs:'iron',en:'gold',chore:'stone',gum:'apple',tkd:'apple',tkd7:'apple',boss:'emer'};
+const MAT={nv:'book',eg:'gold',kg:'coal',bed:'wool',wash:'wool',dress:'wool',plan:'wood',check:'wood',next:'wood',rest:'wood',read:'book',talk:'book',w1:'coal',w2:'coal',w3:'coal',ns:'coal',non:'coal',p1:'iron',p2:'iron',p3:'iron',p4:'iron',ebs:'iron',en:'gold',chore:'stone',gum:'apple',tkd:'apple',tkd7:'apple',boss:'emer'};
 const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
 function mat(m,cls='mi'){
  const c=M[m][1];let s='';
@@ -542,7 +543,7 @@ function quests(k,l){
  const d=parse(k),w=d.getDay(),[,t]=period(k);
  let ids=t==='s'?SCHOOL[w]:DAY[w];
  if(l>=7)ids=ids.filter(i=>!STUDY.includes(i));
- return ['bed','wash','dress',...(w===0?ids:['plan',...ids,'check'])];
+ return ['bed','wash','dress',...(w===0?ids:['plan',...ids,'nv','check'])];
 }
 function weekXP(k){
  const d=parse(k),m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));let x=0;
@@ -939,22 +940,41 @@ const KW=[['같이','가치','친구와 ( ) 놀아요'],['깨끗이','깨끗히'
 // 맞는 말이 첫 번째 (뵈요/봬요만 둘째가 정답)
 let wg=null;
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+// 논술 어휘 복습: 논술 학원 '똑똑 필수 어휘' 카드 낱말 (새 카드가 오면 여기에 더해요)
+const NV=[
+ {w:'유전자',m:'생물의 세포 속에 있으며, 부모에게서 자손에게 전해지는 정보가 담긴 요소',s:'나와 엄마의 곱슬머리가 닮은 건 (   ) 덕분이에요.',a:'유전자',o:['쌍둥이','선천적','정리'],ox:[['DNA는 모든 생물의 세포 속에 들어 있어요.','O'],['유전자는 태어난 뒤에 친구에게서 옮아요.','X']]},
+ {w:'구별하다',m:'성질이나 종류에 따라 갈라놓다',s:'사과와 토마토를 색깔만 보고 (   ) 어려워요.',a:'구별하기',o:['열렬하기','쌍둥이','유전자'],syn:['구분하다',['치열하다','태어나다','종합하다']]},
+ {w:'쌍둥이',m:'한 어머니에게서 한꺼번에 태어난 두 아이',s:'지호와 지민이는 생일이 같은 (   )예요.',a:'쌍둥이',o:['유전자','선천적','정리'],ox:[['똑같이 생겨서 짝을 이루는 건물을 \'쌍둥이 빌딩\'이라고 불러요.','O']]},
+ {w:'선천적',m:'태어날 때부터 지니고 있는 것',s:'태어날 때부터 있던 점은 (   ) 특징이에요.',a:'선천적',o:['열렬한','쌍둥이','정리하는'],hj:[['\'선천적\'의 \'선(先)\'은 무슨 뜻일까요?','먼저',['착하다','줄','배']],['\'먼저 선(先)\' 자가 들어간 낱말은?','선배',['수박','바다','기차']]]},
+ {w:'열렬하다',m:'어떤 것에 대한 애정이나 태도가 매우 맹렬하다',s:'축구 팬들이 선수들에게 (   ) 응원을 보냈어요.',a:'열렬한',o:['구별한','선천적','쌍둥이'],syn:['치열하다',['구분하다','차분하다','정리하다']]},
+ {w:'정리하다',m:'체계적으로 분류하고 종합하다',s:'공부한 내용을 공책에 (   ) 습관을 길러요.',a:'정리하는',o:['열렬한','쌍둥이','유전자'],ox:[['중요한 내용을 정리할 때는 알맞은 제목을 먼저 쓰면 좋아요.','O']]}
+];
+function nvPool(){const P=[],ws=NV.map(v=>v.w);
+ NV.forEach(v=>{
+  P.push({h:`<div class="muted">뜻을 보고 낱말을 골라요</div><div class="nvq">${esc(v.m)}</div>`,o:shuf([v.w,...shuf(ws.filter(x=>x!==v.w)).slice(0,3)]),a:v.w});
+  P.push({h:`<div class="muted">낱말의 뜻을 골라요</div><div class="ko">${esc(v.w)}</div>`,o:shuf([v.m,...shuf(NV.filter(x=>x!==v).map(x=>x.m)).slice(0,3)]),a:v.m,long:1});
+  P.push({h:`<div class="muted">빈칸에 알맞은 말을 골라요</div><div class="nvq">${esc(v.s)}</div>`,o:shuf([v.a,...v.o]),a:v.a});
+  if(v.syn)P.push({h:`<div class="muted">비슷한말을 골라요</div><div class="ko">${esc(v.w)}</div>`,o:shuf([v.syn[0],...v.syn[1]]),a:v.syn[0]});
+  (v.hj||[]).forEach(([q,a,o])=>P.push({h:`<div class="muted">한자 알기</div><div class="nvq">${esc(q)}</div>`,o:shuf([a,...o]),a}));
+  (v.ox||[]).forEach(([q,a])=>P.push({h:`<div class="muted">맞으면 O, 틀리면 X</div><div class="nvq">${esc(q)}</div>`,o:['O','X'],a}))});
+ return P}
 function wgStart(t){
- const qs=t==='e'?shuf(EW).slice(0,5).map(w=>{const opts=shuf([w[2],...shuf(EW.filter(x=>x!==w)).slice(0,3).map(x=>x[2])]);return {h:`<div class="em">${w[0]}</div><div class="ko">${esc(w[1])}</div>`,o:opts,a:w[2]}})
+ const qs=t==='v'?shuf(nvPool()).slice(0,5):t==='e'?shuf(EW).slice(0,5).map(w=>{const opts=shuf([w[2],...shuf(EW.filter(x=>x!==w)).slice(0,3).map(x=>x[2])]);return {h:`<div class="em">${w[0]}</div><div class="ko">${esc(w[1])}</div>`,o:opts,a:w[2]}})
   :shuf(KW).slice(0,5).map(w=>{const ans=w[0]==='뵈요'?'봬요':w[0];return {h:`<div class="ko">${esc(w[2])}</div><div class="muted">괄호에 맞는 말을 골라요</div>`,o:shuf([w[0],w[1]]),a:ans}});
  wg={t,qs,i:0,ok:0,lock:false};$('wgb').hidden=false;wgShow();
 }
 function wgShow(){const q=wg.qs[wg.i];$('wgn').textContent=`${wg.i+1} / 5`;$('wgs').textContent=`맞힌 개수 ${wg.ok}`;$('wgq').innerHTML=q.h;
- $('wgc').innerHTML=q.o.map(o=>`<button data-wa="${esc(o)}">${esc(o)}</button>`).join('');$('wgm').textContent=wg.t==='e'?'알맞은 영어 단어를 골라요':'';wg.lock=false}
+ $('wgc').innerHTML=q.o.map(o=>`<button data-wa="${esc(o)}">${esc(o)}</button>`).join('');$('wgc').classList.toggle('long',!!q.long);$('wgm').textContent=wg.t==='e'?'알맞은 영어 단어를 골라요':'';wg.lock=false}
 function wgPick(b){if(!wg||wg.lock)return;wg.lock=true;const q=wg.qs[wg.i],ok=b.dataset.wa===q.a;
  b.classList.add(ok?'ok':'no');if(!ok)$('wgc').querySelectorAll('button').forEach(x=>{if(x.dataset.wa===q.a)x.classList.add('ok')});
  if(ok){wg.ok++;beep(880,.08);setTimeout(()=>beep(1320,.1),80);$('wgm').textContent=digFree()?'정답! 지도에서 땅 블록 1개를 캤어요 ⛏':'정답! ⛏'}else{beep(160,.15);$('wgm').textContent=`정답: "${q.a}"`}
  setTimeout(()=>{wg.i++;if(wg.i<5)wgShow();else wgEnd()},ok?800:1600)}
-function wgEnd(){const id=wg.t==='e'?'eg':'kg',k=key(new Date()),d=S.days[k],had=d&&d.done&&d.done[id];
+function wgEnd(){$('wgc').classList.remove('long');const id=wg.t==='v'?'nv':wg.t==='e'?'eg':'kg',k=key(new Date()),d=S.days[k],had=d&&d.done&&d.done[id];
  $('wgq').innerHTML=`<div class="ko">5문제 중 ${wg.ok}개 맞혔어요!</div>`;$('wgc').innerHTML=`<button data-wr="${wg.t}">한 판 더</button>`;
  if(wg.ok>=4&&!had){const sv=cur;cur=k;markJD(id);mut(dd=>{dd.done[id]=true});cur=sv;render();$('wgm').textContent=`+${Q[id][1]} 경험치 획득! 오늘의 단어 광산 완료`;toast(`단어 광산 +${Q[id][1]}`)}
  else $('wgm').textContent=wg.ok>=4?'오늘 경험치는 이미 받았어요. 연습은 계속 할 수 있어요!':'4개 이상 맞히면 경험치를 받아요. 다시 도전!';wg.lock=true}
-$('wge').addEventListener('click',()=>wgStart('e'));$('wgk').addEventListener('click',()=>wgStart('k'));
+$('wge').addEventListener('click',()=>wgStart('e'));$('wgk').addEventListener('click',()=>wgStart('k'));$('wgv').addEventListener('click',()=>wgStart('v'));
 $('wgc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wr)wgStart(b.dataset.wr);else wgPick(b)});
 let jd=null,jdT=0;const markJD=k=>{jd=k;clearTimeout(jdT);jdT=setTimeout(()=>{jd=null;render()},1000)};
 $('tgdone').addEventListener('click',()=>{$('fixed').closest('.card').classList.toggle('showdone');render()});
