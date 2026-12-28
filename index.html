@@ -122,6 +122,13 @@ details{margin-bottom:32px}summary{cursor:pointer;min-height:44px;display:flex;a
 .almeet{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0}.alc{display:flex;flex-direction:column;align-items:center;gap:2px}.alc b{font-family:Jua,sans-serif;font-size:14px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:0 8px}.alpl{font-family:Jua,sans-serif;font-size:26px;color:#2f80ed}.alres{font-size:44px;line-height:52px}
 .alchr{display:grid;gap:8px}.alchr>div{display:flex;gap:10px;align-items:center;background:#fff8e6;border:2px solid var(--line);padding:8px}.alchr p{margin:2px 0}.alchr .lk{opacity:.45}
 .aldex{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}.aldex button{display:flex;flex-direction:column;align-items:center;font-size:12px;padding:6px 2px;min-height:84px}.aldex button span{font-size:28px}.aldex button b{font-family:Jua,sans-serif;font-size:13px}.aldex button:disabled{opacity:.5}
+.gplay{position:relative}.gcov{position:absolute;inset:0;z-index:6;background:rgba(24,20,16,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;padding:10px;font-family:Jua,sans-serif;font-size:18px;line-height:1.4}
+body.glock .gcov{display:flex}.gcov .gbig{font-size:24px;color:#ffcf3a}.gcov button{font-size:15px}.gcov.sm .gsub,.gcov.sm button{display:none}.gcov.sm{font-size:15px}
+#gpill{position:fixed;left:10px;bottom:10px;z-index:40;background:#1f1d1b;color:#fff;border:3px solid #ffcf3a;padding:6px 10px;font-family:Jua,sans-serif;font-size:15px;cursor:pointer}
+#gpill.low{border-color:#ff6b6b;color:#ffb3b3}
+#gpin{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}#gpin.on{display:flex}
+#gpin>div{background:#2b2724;color:#fff;border:4px solid #ffcf3a;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:260px;font-family:Jua,sans-serif;font-size:17px}
+#gpin input{font-size:20px;min-height:44px;padding:0 8px;width:8em}#gpin .brow{display:flex;gap:8px;flex-wrap:wrap}
 .myit{margin-top:10px;padding:8px;border:3px solid var(--line);background:var(--card2);display:flex;flex-wrap:wrap;gap:6px;align-items:center}.myit .muted{flex-basis:100%;font-size:13px}
 .myit .it{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:#fff6d6;border:2px solid var(--line)}.myit svg{width:22px;height:22px;shape-rendering:crispEdges}
 .craft li:not(.ok)>svg{opacity:.4;filter:grayscale(1)}
@@ -402,6 +409,8 @@ body{zoom:var(--z,1)}
  </div>
 </main>
 <div class="toast" id="toast"></div>
+<button id="gpill" hidden></button>
+<div id="gpin" role="dialog" aria-modal="true"><div><div id="gpmsg">엄마 비밀번호 4자리</div><input id="gpv" type="password" inputmode="numeric" maxlength="4" aria-label="엄마 비밀번호"><div class="brow" id="gpbtn"></div></div></div>
 <input type="file" id="camin" accept="image/*" capture="environment" hidden>
 <div id="cm" role="dialog" aria-modal="true" aria-labelledby="cmt"><div><div id="cmt">제작대</div><div class="crow"><div class="cg" id="cmg"></div><span class="carr">➜</span><div class="cres" id="cmr"></div></div><div id="cmx"></div><button id="cmok" hidden>확인</button></div></div>
 <div id="dq" role="dialog" aria-modal="true" aria-labelledby="dqt"><div><div id="dqt" class="ko">블록을 캐려면 문제를 맞혀요!</div><div id="dqq" class="wgq"></div><div id="dqc" class="wgc"></div><div id="dqm" class="muted"></div><div class="brow" style="justify-content:center;margin-top:8px"><button id="dqx">그만하기</button></div></div></div>
@@ -1293,7 +1302,49 @@ document.addEventListener('click',e=>{if(!$('al'))return;const t=e.target;
 });
 alRender();
 
-render();
+
+// 게임 잠금: 오늘 퀘스트를 다 끝내야 놀이(지도 캐기, 제작, 던전, 원소 연구소)가 열리고 하루 20분만 놀 수 있어요. 엄마 비밀번호로 열거나 시간을 더 줄 수 있어요.
+const GMIN=20,GSKIP=['check','gum','tkd7']; // 저녁·자기 전 퀘스트는 게임 조건에서 빼요
+let G={};try{G=JSON.parse(localStorage.getItem('sj-game')||'{}')||{}}catch(e){}
+function gDay(){const k=key(new Date());if(G.day!==k)G={day:k,used:0,extra:0,mom:false};return G}
+const gSave=()=>{try{localStorage.setItem('sj-game',JSON.stringify(G))}catch(e){}};
+function gQuest(){const k=key(new Date()),d=S.days[k],ids=quests(k,level(total())).filter(i=>!GSKIP.includes(i));return [ids.filter(id=>d&&d.done&&d.done[id]).length,ids.length]}
+function gLeft(){gDay();return Math.max(0,(GMIN*60+G.extra)-G.used)}
+function gState(){gDay();const [a,b]=gQuest();if(a<b&&!G.mom)return 'quest';return gLeft()>0?'open':'over'}
+const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+let gLast=0,gPrev='';
+const GZ=[['mapbox',0],['.pad',1],['#craft',0,'.card'],['dgc',0],['al',0]];
+GZ.forEach(([id,sm,up])=>{let el=id[0]==='.'||id[0]==='#'?document.querySelector(id):$(id);if(el&&up)el=el.closest(up);if(!el)return;el.classList.add('gplay');const c=document.createElement('div');c.className='gcov'+(sm?' sm':'');el.appendChild(c)});
+function gDraw(){const st=gState(),[a,b]=gQuest(),busy=typeof run!=='undefined'&&run;
+ const lock=st!=='open'&&!busy;document.body.classList.toggle('glock',lock);
+ const html=st==='quest'?`<div class="gbig">🔒 퀘스트를 먼저 끝내요!</div><div>오늘의 퀘스트 ${a} / ${b}</div><div class="gsub">다 끝내면 게임이 ${GMIN}분 열려요. 단어 광산은 언제나 열려 있어요.</div><button data-gp="mom">👩 엄마 비밀번호로 열기</button>`
+  :`<div class="gbig">오늘 게임 끝! 👋</div><div>내일 또 만나요</div><div class="gsub">퀘스트 체크와 단어 광산은 계속 할 수 있어요.</div><button data-gp="more">👩 엄마: 10분 더 주기</button>`;
+ if(lock&&gPrev!==html){document.querySelectorAll('.gcov').forEach(c=>c.innerHTML=html);gPrev=html}if(!lock)gPrev='';
+ const pl=$('gpill');pl.hidden=false;const L=gLeft();
+ pl.textContent=st==='quest'?`🔒 게임: 퀘스트 ${a}/${b}`:st==='open'||busy?`🎮 게임 ${mmss(L)} 남음`:'🌙 오늘 게임 끝';pl.classList.toggle('low',st==='open'&&L<=120)}
+let gAct=null;
+function gPin(msg,act){const has=localStorage.getItem('sj-pin');gAct=act;$('gpmsg').textContent=has?msg:'처음이에요. 엄마 비밀번호 4자리를 정해 주세요';$('gpv').value='';
+ $('gpbtn').innerHTML='<button id="gpok">확인</button><button id="gpx">취소</button>';$('gpin').classList.add('on');setTimeout(()=>$('gpv').focus(),50)}
+document.addEventListener('click',e=>{const t=e.target;
+ const b=t.closest('[data-gp]');if(b){gPin(b.dataset.gp==='mom'?'엄마 비밀번호를 넣으면 오늘 게임이 열려요':'엄마 비밀번호를 넣으면 10분 더 놀 수 있어요',b.dataset.gp);return}
+ if(t.id==='gpill'){if(gState()!=='quest')gPin('엄마 비밀번호를 넣으면 10분 더 줘요','more');else gPin('엄마 비밀번호를 넣으면 오늘 게임이 열려요','mom');return}
+ if(t.id==='gpx'){$('gpin').classList.remove('on');gAct=null;return}
+ if(t.id==='gpok'){const v=$('gpv').value,has=localStorage.getItem('sj-pin');if(!/^\d{4}$/.test(v)){$('gpmsg').textContent='숫자 4자리를 넣어 주세요';return}
+  if(!has){try{localStorage.setItem('sj-pin',btoa(v))}catch(e){}}else if(has!==btoa(v)){$('gpmsg').textContent='비밀번호가 달라요';$('gpv').value='';return}
+  gDay();if(gAct==='mom'){G.mom=true;if(gLeft()<=0)G.extra+=600;toast('엄마가 게임을 열어 줬어요!')}else{G.extra+=600;toast('10분 더! 🎮')}
+  gSave();$('gpin').classList.remove('on');gAct=null;gDraw()}});
+const gTouch=e=>{if(e.target.closest&&e.target.closest('.gplay,#dgn,#dq'))gLast=Date.now()};
+document.addEventListener('pointerdown',gTouch,true);
+window.addEventListener('keydown',e=>{const st=gState();if(st==='open')gLast=Date.now();
+ else if(!(typeof run!=='undefined'&&run)&&/^Arrow/.test(e.key)){const t=e.target;if(!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')))e.stopImmediatePropagation()}},true);
+let gTick=0;
+setInterval(()=>{const busy=typeof run!=='undefined'&&run;
+ if(document.visibilityState==='visible'&&(gState()==='open'||busy)&&(busy||Date.now()-gLast<60000)){const was=gLeft();G.used++;if(++gTick%5===0)gSave();
+  if(was===61)toast('게임 시간이 1분 남았어요!');if(was===1){gSave();toast(busy?'던전이 끝나면 오늘 게임은 끝이에요':'오늘 게임 시간 끝! 내일 또 만나요')}}
+ gDraw()},1000);
+addEventListener('pagehide',gSave);
+
+render();gDraw();
 $('snd').textContent=snd?'소리 끄기':'소리 켜기';
 $('save').textContent='이 기기에 저장돼요';
 (async()=>{
